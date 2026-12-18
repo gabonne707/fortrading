@@ -2,8 +2,8 @@ yaml
 name: Actualizare Curs BNR
 on:
   schedule:
-    - cron: '15 11 * * 1-5' # Rulează zilnic L-V la ~13:15 ora României
-  workflow_dispatch: # Îți permite să îl rulezi și manual oricând
+    - cron: '15 11 * * 1-5'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -14,7 +14,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Descarcă XML BNR
-        run: curl -s https://bnr.ro -o bnr.xml
+        run: |
+          curl -f -s -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" "https://bnr.ro" -o bnr.xml
       - name: Salvează în proiect
         run: |
           git config user.name "github-actions"
