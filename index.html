@@ -98,69 +98,29 @@
 </div>
 
 <script>
-    async function loadBNRRates() {
-        const bnrUrl = 'https://bnr.ro';
-        const proxies = [
-            'https://corsproxy.io?' + encodeURIComponent(bnrUrl),
-            'https://codetabs.com' + encodeURIComponent(bnrUrl)
-        ];
-
-        // 1. Încercăm preluarea directă din XML-ul oficial BNR prin proxy-uri stabile
-        for (const proxy of proxies) {
-            try {
-                const response = await fetch(proxy);
-                if (!response.ok) continue;
-                
-                const xmlText = await response.text();
-                const parser = new DOMParser();
-                const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
-
-                const cube = xmlDoc.querySelector('Cube');
-                const rates = xmlDoc.querySelectorAll('Rate');
-                
-                if (cube && rates.length > 0) {
-                    const date = cube.getAttribute('date');
-                    document.getElementById('bnr-date').textContent = `Curs oficial BNR (${date})`;
-
-                    rates.forEach(rate => {
-                        const currency = rate.getAttribute('currency');
-                        if (currency === 'EUR') {
-                            document.getElementById('eur-rate').textContent = `${rate.textContent} RON`;
-                        }
-                        if (currency === 'USD') {
-                            document.getElementById('usd-rate').textContent = `${rate.textContent} RON`;
-                        }
-                    });
-                    return; // Ne oprim dacă a funcționat
-                }
-            } catch (e) {
-                console.warn('Proxy eșuat, încercăm următorul...', e);
-            }
-        }
-
-        // 2. Metodă de rezervă (fără proxy) dacă BNR blochează temporar proxy-urile
+    async function loadRates() {
         try {
-            const resEur = await fetch('https://er-api.com');
+            // Cerem cotația EUR -> RON și USD -> RON direct dintr-un API public stabil
+            const [resEur, resUsd] = await Promise.all([
+                fetch('https://frankfurter.app'),
+                fetch('https://frankfurter.app')
+            ]);
+
+            if (!resEur.ok || !resUsd.ok) throw new Error('Eroare rețea');
+
             const dataEur = await resEur.json();
-            
-            const resUsd = await fetch('https://er-api.com');
             const dataUsd = await resUsd.json();
 
-            if (dataEur.rates.RON && dataUsd.rates.RON) {
-                const today = new Date().toISOString().split('T')[0];
-                document.getElementById('bnr-date').textContent = `Cotație piață (${today})`;
-                document.getElementById('eur-rate').textContent = `${dataEur.rates.RON.toFixed(4)} RON`;
-                document.getElementById('usd-rate').textContent = `${dataUsd.rates.RON.toFixed(4)} RON`;
-                return;
-            }
-        } catch (err) {
-            console.error('Toate sursele au eșuat:', err);
+            document.getElementById('bnr-date').textContent = `Valabil pentru: ${dataEur.date}`;
+            document.getElementById('eur-rate').textContent = `${dataEur.rates.RON.toFixed(4)} RON`;
+            document.getElementById('usd-rate').textContent = `${dataUsd.rates.RON.toFixed(4)} RON`;
+        } catch (error) {
+            document.getElementById('bnr-date').textContent = 'Eroare la încărcarea datelor.';
+            console.error(error);
         }
-
-        document.getElementById('bnr-date').textContent = 'Serviciul valutar este indisponibil.';
     }
 
-    loadBNRRates();
+    loadRates();
 </script>
 
 </body>
