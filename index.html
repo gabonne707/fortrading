@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site-ul meu cu Curs BNR</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f6f9;
+            color: #333;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+        .main-content {
+            flex: 1;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        /* Widget Curs BNR - Partea Dreaptă */
+        .bnr-sidebar {
+            width: 280px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-top: 4px solid #004a99;
+        }
+        .bnr-sidebar h3 {
+            margin: 0 0 5px 0;
+            font-size: 18px;
+            color: #004a99;
+        }
+        .bnr-date {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 15px;
+            display: block;
+        }
+        .rate-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .rate-row:last-child {
+            border-bottom: none;
+        }
+        .currency {
+            font-weight: 700;
+            font-size: 16px;
+        }
+        .value {
+            font-family: monospace;
+            font-size: 16px;
+            font-weight: 600;
+            color: #111;
+        }
+        @media (max-width: 768px) {
+            .container { flex-direction: column; }
+            .bnr-sidebar { width: 100%; box-sizing: border-box; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Conținutul principal -->
+    <main class="main-content">
+        <h1>Bine ai venit pe site-ul meu</h1>
+        <p>Acesta este spațiul principal al paginii. În partea dreaptă se încarcă automat cursul valutar oficial BNR pentru astăzi.</p>
+    </main>
+
+    <!-- Bara laterală dreapta - Curs BNR -->
+    <aside class="bnr-sidebar">
+        <h3>Curs Valutar BNR</h3>
+        <span class="bnr-date" id="bnr-date">Se încarcă data...</span>
+        
+        <div class="rate-row">
+            <span class="currency">🇪🇺 EUR</span>
+            <span class="value" id="eur-rate">...</span>
+        </div>
+        <div class="rate-row">
+            <span class="currency">🇺🇸 USD</span>
+            <span class="value" id="usd-rate">...</span>
+        </div>
+    </aside>
+</div>
+
+<script>
+    async function loadBNRRates() {
+        const bnrUrl = 'https://bnr.ro';
+        const proxyUrl = 'https://allorigins.win' + encodeURIComponent(bnrUrl);
+
+        try {
+            const response = await fetch(proxyUrl);
+            const xmlText = await response.text();
+            const parser = new DOMParser();
+            const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
+
+            // Extragem data cursului
+            const cube = xmlDoc.querySelector('Cube');
+            const date = cube.getAttribute('date');
+            document.getElementById('bnr-date').textContent = `Valabil pentru: ${date}`;
+
+            // Extragem EUR și USD
+            const rates = xmlDoc.querySelectorAll('Rate');
+            rates.forEach(rate => {
+                const currency = rate.getAttribute('currency');
+                if (currency === 'EUR') {
+                    document.getElementById('eur-rate').textContent = `${rate.textContent} RON`;
+                }
+                if (currency === 'USD') {
+                    document.getElementById('usd-rate').textContent = `${rate.textContent} RON`;
+                }
+            });
+        } catch (error) {
+            document.getElementById('bnr-date').textContent = 'Nu s-a putut prelua cursul.';
+            console.error('Eroare BNR:', error);
+        }
+    }
+
+    loadBNRRates();
+</script>
+
+</body>
+</html>
