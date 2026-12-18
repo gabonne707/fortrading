@@ -1,0 +1,24 @@
+yaml
+name: Actualizare Curs BNR
+on:
+  schedule:
+    - cron: '15 11 * * 1-5' # Rulează zilnic L-V la ~13:15 ora României
+  workflow_dispatch: # Îți permite să îl rulezi și manual oricând
+
+permissions:
+  contents: write
+
+jobs:
+  update-bnr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descarcă XML BNR
+        run: curl -s https://bnr.ro -o bnr.xml
+      - name: Salvează în proiect
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add bnr.xml
+          git commit -m "Update curs BNR" || exit 0
+          git push
