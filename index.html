@@ -97,37 +97,68 @@
     </aside>
 </div>
 
+html
 <script>
     async function loadBNRRates() {
         const bnrUrl = 'https://bnr.ro';
-        const proxyUrl = 'https://allorigins.win' + encodeURIComponent(bnrUrl);
+        const proxies = [
+            'https://corsproxy.io?' + encodeURIComponent(bnrUrl),
+            'https://codetabs.com' + encodeURIComponent(bnrUrl)
+        ];
 
-        try {
-            const response = await fetch(proxyUrl);
-            const xmlText = await response.text();
-            const parser = new DOMParser();
-            const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
+        // 1. Încercăm preluarea directă din XML-ul oficial BNR prin proxy-uri stabile
+        for (const proxy of proxies) {
+            try {
+                const response = await fetch(proxy);
+                if (!response.ok) continue;
+                
+                const xmlText = await response.text();
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
 
-            // Extragem data cursului
-            const cube = xmlDoc.querySelector('Cube');
-            const date = cube.getAttribute('date');
-            document.getElementById('bnr-date').textContent = `Valabil pentru: ${date}`;
+                const cube = xmlDoc.querySelector('Cube');
+                const rates = xmlDoc.querySelectorAll('Rate');
+                
+                if (cube && rates.length > 0) {
+                    const date = cube.getAttribute('date');
+                    document.getElementById('bnr-date').textContent = `Curs oficial BNR (${date})`;
 
-            // Extragem EUR și USD
-            const rates = xmlDoc.querySelectorAll('Rate');
-            rates.forEach(rate => {
-                const currency = rate.getAttribute('currency');
-                if (currency === 'EUR') {
-                    document.getElementById('eur-rate').textContent = `${rate.textContent} RON`;
+                    rates.forEach(rate => {
+                        const currency = rate.getAttribute('currency');
+                        if (currency === 'EUR') {
+                            document.getElementById('eur-rate').textContent = `${rate.textContent} RON`;
+                        }
+                        if (currency === 'USD') {
+                            document.getElementById('usd-rate').textContent = `${rate.textContent} RON`;
+                        }
+                    });
+                    return; // Ne oprim dacă a funcționat
                 }
-                if (currency === 'USD') {
-                    document.getElementById('usd-rate').textContent = `${rate.textContent} RON`;
-                }
-            });
-        } catch (error) {
-            document.getElementById('bnr-date').textContent = 'Nu s-a putut prelua cursul.';
-            console.error('Eroare BNR:', error);
+            } catch (e) {
+                console.warn('Proxy eșuat, încercăm următorul...', e);
+            }
         }
+
+        // 2. Metodă de rezervă (fără proxy) dacă BNR blochează temporar proxy-urile
+        try {
+            const resEur = await fetch('https://er-api.com');
+            const dataEur = await resEur.json();
+            
+            const resUsd = await fetch('https://er-api.com');
+            const dataUsd = await resUsd.json();
+
+            if (dataEur.rates.RON && dataUsd.rates.RON) {
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('bnr-date').textContent = `Cotație piață (${today})`;
+                document.getElementById('eur-rate').textContent = `${dataEur.rates.RON.toFixed(4)} RON`;
+                document.getElementById('usd-rate').textContent = `${dataUsd.rates.RON.toFixed(4)} RON`;
+                return;
+            }
+        } catch (err) {
+            console.error('Toate sursele au eșuat:', err);
+        }
+
+        document.getElementById('bnr-date').textContent = 'Serviciul valutar este indisponibil.';
     }
 
     loadBNRRates();
