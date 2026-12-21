@@ -4,9 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GPFX Trading | Curs Valutar Live, Crypto & Info Financiare</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
       --bg-main: #0b0e14;
@@ -21,13 +18,12 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg-main);
       color: var(--text-main);
       line-height: 1.6;
     }
 
-    /* Bara de navigare / Brand */
     header {
       background-color: var(--bg-card);
       border-bottom: 1px solid var(--border);
@@ -47,9 +43,7 @@
       color: #ffffff;
     }
 
-    .brand span {
-      color: var(--accent);
-    }
+    .brand span { color: var(--accent); }
 
     .brand small {
       font-size: 0.85rem;
@@ -68,14 +62,12 @@
       border: 1px solid rgba(16, 185, 129, 0.3);
     }
 
-    /* Container Principal */
     .container {
       max-width: 1200px;
       margin: 2rem auto;
       padding: 0 1.5rem;
     }
 
-    /* Hero Section */
     .hero {
       text-align: center;
       padding: 2rem 1.5rem;
@@ -109,7 +101,6 @@
       font-size: 0.95rem;
     }
 
-    /* Grid Layouts */
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 2fr;
@@ -182,27 +173,8 @@
 </head>
 <body>
 
-  <!-- Banda derulanta sus (Ticker Tape) -->
-  <div class="tradingview-widget-container">
-    <div class="tradingview-widget-container__widget"></div>
-    <script type="text/javascript" src="https://tradingview.com" async>
-    {
-      "symbols": [
-        { "proName": "FX_IDC:EURRON", "title": "EUR/RON" },
-        { "proName": "FX_IDC:USDRON", "title": "USD/RON" },
-        { "proName": "BINANCE:BTCUSDT", "title": "Bitcoin" },
-        { "proName": "BINANCE:ETHUSDT", "title": "Ethereum" },
-        { "proName": "OANDA:XAUUSD", "title": "Aur" },
-        { "proName": "FOREXCOM:SPXUSD", "title": "S&P 500" }
-      ],
-      "showSymbolLogo": true,
-      "isTransparent": false,
-      "displayMode": "adaptive",
-      "colorTheme": "dark",
-      "locale": "ro"
-    }
-    </script>
-  </div>
+  <!-- Banda derulanta sus -->
+  <div id="tv-ticker"></div>
 
   <!-- Header Brand -->
   <header>
@@ -218,187 +190,198 @@
       <p>Portalul tău pentru informații financiare, cursul valutar oficial, cotații interbancare, crypto și analiză tehnică în timp real.</p>
     </section>
 
-    <!-- Randul 1: Curs Valutar Oficial + Cotatii Interbancare -->
+    <!-- Randul 1: Curs Oficial + Cotatii Interbancare -->
     <div class="grid-2">
-      <!-- Coloana Stanga: Curs Oficial -->
       <div class="card">
         <h3>🏦 Curs Valutar Oficial</h3>
         <div id="bnr-date" class="bnr-date">Se încarcă data...</div>
-        
-        <div class="currency-row">
-          <span>🇪🇺 EUR</span>
-          <span id="eur-bnr">...</span>
-        </div>
-        
-        <div class="currency-row">
-          <span>🇺🇸 USD</span>
-          <span id="usd-bnr">...</span>
-        </div>
-
-        <div class="currency-row">
-          <span>🇨🇭 CHF</span>
-          <span id="chf-bnr">...</span>
-        </div>
-
-        <div class="currency-row">
-          <span>🇬🇧 GBP</span>
-          <span id="gbp-bnr">...</span>
-        </div>
+        <div class="currency-row"><span>🇪🇺 EUR</span><span id="eur-bnr">...</span></div>
+        <div class="currency-row"><span>🇺🇸 USD</span><span id="usd-bnr">...</span></div>
+        <div class="currency-row"><span>🇨🇭 CHF</span><span id="chf-bnr">...</span></div>
+        <div class="currency-row"><span>🇬🇧 GBP</span><span id="gbp-bnr">...</span></div>
       </div>
 
-      <!-- Coloana Dreapta: Cotatii Valutare Interbancare -->
       <div class="card">
         <h3>📈 Cotații Valutare Interbancare (Timp Real)</h3>
-        <div class="tradingview-widget-container">
-          <div class="tradingview-widget-container__widget"></div>
-          <script type="text/javascript" src="https://tradingview.com" async>
-          {
-            "width": "100%",
-            "height": 330,
-            "locale": "ro",
-            "colorTheme": "dark",
-            "isTransparent": true,
-            "symbolsGroups": [
-              {
-                "name": "Valute (RON)",
-                "symbols": [
-                  { "name": "FX_IDC:EURRON", "displayName": "EUR / RON" },
-                  { "name": "FX_IDC:USDRON", "displayName": "USD / RON" },
-                  { "name": "FX_IDC:CHFRON", "displayName": "CHF / RON" },
-                  { "name": "FX_IDC:GBPRON", "displayName": "GBP / RON" }
-                ]
-              }
-            ]
-          }
-          </script>
-        </div>
+        <div id="tv-forex"></div>
       </div>
     </div>
 
-    <!-- Randul 2: Top Criptomonede + Aur si Indici -->
+    <!-- Randul 2: Top Crypto + Aur si Indici -->
     <div class="grid-equal">
-      <!-- Tabel Top Criptomonede -->
       <div class="card">
         <h3>🪙 Top Criptomonede (Timp Real)</h3>
-        <div class="tradingview-widget-container">
-          <div class="tradingview-widget-container__widget"></div>
-          <script type="text/javascript" src="https://tradingview.com" async>
-          {
-            "width": "100%",
-            "height": 340,
-            "locale": "ro",
-            "colorTheme": "dark",
-            "isTransparent": true,
-            "symbolsGroups": [
-              {
-                "name": "Crypto Live",
-                "symbols": [
-                  { "name": "BINANCE:BTCUSDT", "displayName": "Bitcoin (BTC)" },
-                  { "name": "BINANCE:ETHUSDT", "displayName": "Ethereum (ETH)" },
-                  { "name": "BINANCE:SOLUSDT", "displayName": "Solana (SOL)" },
-                  { "name": "BINANCE:XRPUSDT", "displayName": "XRP" },
-                  { "name": "BINANCE:BNBUSDT", "displayName": "BNB" }
-                ]
-              }
-            ]
-          }
-          </script>
-        </div>
+        <div id="tv-crypto"></div>
       </div>
 
-      <!-- Cotatii Aur (XAU/USD) si Indici (S&P 500) -->
       <div class="card">
         <h3>🥇 Aur (XAU/USD) & Indici Bursieri</h3>
-        <div class="tradingview-widget-container">
-          <div class="tradingview-widget-container__widget"></div>
-          <script type="text/javascript" src="https://tradingview.com" async>
-          {
-            "width": "100%",
-            "height": 340,
-            "locale": "ro",
-            "colorTheme": "dark",
-            "isTransparent": true,
-            "symbolsGroups": [
-              {
-                "name": "Mărfuri & Indici",
-                "symbols": [
-                  { "name": "OANDA:XAUUSD", "displayName": "Aur (XAU/USD)" },
-                  { "name": "OANDA:XAGUSD", "displayName": "Argint (XAG/USD)" },
-                  { "name": "FOREXCOM:SPXUSD", "displayName": "S&P 500" },
-                  { "name": "FOREXCOM:NSXUSD", "displayName": "Nasdaq 100" },
-                  { "name": "TVC:DXY", "displayName": "Indicele Dolarului (DXY)" }
-                ]
-              }
-            ]
-          }
-          </script>
-        </div>
+        <div id="tv-commodities"></div>
       </div>
     </div>
 
-    <!-- Randul 3: Calendar Economic + Analiza Tehnica (Buy/Sell) -->
+    <!-- Randul 3: Calendar Economic + Analiza Tehnica -->
     <div class="grid-equal">
-      <!-- Calendar Economic -->
       <div class="card">
-Folosește codul cu precauție.
-📅 Calendar Economic (Știri Forex/Macro)
+        <h3>📅 Calendar Economic (Știri Forex/Macro)</h3>
+        <div id="tv-calendar"></div>
+      </div>
 
+      <div class="card">
+        <h3>🧭 Indicator Analiză Tehnică (Buy / Sell)</h3>
+        <div class="ta-grid">
+          <div id="tv-ta-eurusd"></div>
+          <div id="tv-ta-btc"></div>
+        </div>
+      </div>
+    </div>
+  </main>
 
+  <footer>
+    &copy; 2026 <strong>GPFX Trading by Gabonne</strong>. Toate drepturile rezervate. Tranzacționarea implică riscuri financiare.
+  </footer>
 
-{
-"width": "100%",
-"height": 420,
-"colorTheme": "dark",
-"isTransparent": true,
-"locale": "ro",
-"importanceFilter": "0,1",
-"countryFilter": "us,eu,gb,ch,ro"
-}
+  <script>
+    // 1. Functie care injecteaza curat widget-urile TradingView
+    function loadTVWidget(containerId, scriptName, config) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const widgetDiv = document.createElement('div');
+      widgetDiv.className = 'tradingview-widget-container__widget';
+      const script = document.createElement('script');
+      script.type = 'text/javascript';
+      script.async = true;
+      script.src = 'https://tradingview.com' + scriptName;
+      script.text = JSON.stringify(config);
+      container.className = 'tradingview-widget-container';
+      container.appendChild(widgetDiv);
+      container.appendChild(script);
+    }
 
+    // Banda Ticker
+    loadTVWidget('tv-ticker', 'embed-widget-ticker-tape.js', {
+      symbols: [
+        { proName: 'FX_IDC:EURRON', title: 'EUR/RON' },
+        { proName: 'FX_IDC:USDRON', title: 'USD/RON' },
+        { proName: 'BINANCE:BTCUSDT', title: 'Bitcoin' },
+        { proName: 'BINANCE:ETHUSDT', title: 'Ethereum' },
+        { proName: 'OANDA:XAUUSD', title: 'Aur' },
+        { proName: 'FOREXCOM:SPXUSD', title: 'S&P 500' }
+      ],
+      showSymbolLogo: true,
+      isTransparent: false,
+      displayMode: 'adaptive',
+      colorTheme: 'dark',
+      locale: 'ro'
+    });
 
-🧭 Indicator Analiză Tehnică (Buy / Sell)
-{
-"interval": "1h",
-"width": "100%",
-"isTransparent": true,
-"height": 400,
-"symbol": "FX:EURUSD",
-"showIntervalTabs": true,
-"displayMode": "single",
-"locale": "ro",
-"colorTheme": "dark"
-}
+    // Valute Interbancare
+    loadTVWidget('tv-forex', 'embed-widget-market-quotes.js', {
+      width: '100%',
+      height: 330,
+      locale: 'ro',
+      colorTheme: 'dark',
+      isTransparent: true,
+      symbolsGroups: [{
+        name: 'Valute (RON)',
+        symbols: [
+          { name: 'FX_IDC:EURRON', displayName: 'EUR / RON' },
+          { name: 'FX_IDC:USDRON', displayName: 'USD / RON' },
+          { name: 'FX_IDC:CHFRON', displayName: 'CHF / RON' },
+          { name: 'FX_IDC:GBPRON', displayName: 'GBP / RON' }
+        ]
+      }]
+    });
 
-{
-"interval": "1h",
-"width": "100%",
-"isTransparent": true,
-"height": 400,
-"symbol": "BINANCE:BTCUSDT",
-"showIntervalTabs": true,
-"displayMode": "single",
-"locale": "ro",
-"colorTheme": "dark"
-}
+    // Top Crypto
+    loadTVWidget('tv-crypto', 'embed-widget-market-quotes.js', {
+      width: '100%',
+      height: 340,
+      locale: 'ro',
+      colorTheme: 'dark',
+      isTransparent: true,
+      symbolsGroups: [{
+        name: 'Crypto Live',
+        symbols: [
+          { name: 'BINANCE:BTCUSDT', displayName: 'Bitcoin (BTC)' },
+          { name: 'BINANCE:ETHUSDT', displayName: 'Ethereum (ETH)' },
+          { name: 'BINANCE:SOLUSDT', displayName: 'Solana (SOL)' },
+          { name: 'BINANCE:XRPUSDT', displayName: 'XRP' },
+          { name: 'BINANCE:BNBUSDT', displayName: 'BNB' }
+        ]
+      }]
+    });
 
+    // Aur si Indici
+    loadTVWidget('tv-commodities', 'embed-widget-market-quotes.js', {
+      width: '100%',
+      height: 340,
+      locale: 'ro',
+      colorTheme: 'dark',
+      isTransparent: true,
+      symbolsGroups: [{
+        name: 'Mărfuri & Indici',
+        symbols: [
+          { name: 'OANDA:XAUUSD', displayName: 'Aur (XAU/USD)' },
+          { name: 'OANDA:XAGUSD', displayName: 'Argint (XAG/USD)' },
+          { name: 'FOREXCOM:SPXUSD', displayName: 'S&P 500' },
+          { name: 'FOREXCOM:NSXUSD', displayName: 'Nasdaq 100' },
+          { name: 'TVC:DXY', displayName: 'Indicele Dolarului (DXY)' }
+        ]
+      }]
+    });
 
+    // Calendar Economic
+    loadTVWidget('tv-calendar', 'embed-widget-events.js', {
+      width: '100%',
+      height: 420,
+      colorTheme: 'dark',
+      isTransparent: true,
+      locale: 'ro',
+      importanceFilter: '0,1',
+      countryFilter: 'us,eu,gb,ch,ro'
+    });
 
+    // Analiza Tehnica EUR/USD & BTC
+    loadTVWidget('tv-ta-eurusd', 'embed-widget-technical-analysis.js', {
+      interval: '1h',
+      width: '100%',
+      isTransparent: true,
+      height: 400,
+      symbol: 'FX:EURUSD',
+      showIntervalTabs: true,
+      displayMode: 'single',
+      locale: 'ro',
+      colorTheme: 'dark'
+    });
 
-
-© 2026 GPFX Trading by Gabonne. Toate drepturile rezervate. Tranzacționarea implică riscuri financiare.
+    loadTVWidget('tv-ta-btc', 'embed-widget-technical-analysis.js', {
+      interval: '1h',
+width: '100%',
+isTransparent: true,
+height: 400,
+symbol: 'BINANCE:BTCUSDT',
+showIntervalTabs: true,
+displayMode: 'single',
+locale: 'ro',
+colorTheme: 'dark'
+});
+// 2. Functie care preia cursul oficial prin Frankfurter API v2
 async function loadOfficialRates() {
-try {
-const currencies = ['EUR', 'USD', 'CHF', 'GBP'];
+const currencies = ['eur', 'usd', 'chf', 'gbp'];
 for (const curr of currencies) {
-const response = await fetch(https://frankfurter.dev{curr}&symbols=RON);
+try {
+const response = await fetch('frankfurter.dev' + curr + '/ron');
 const data = await response.json();
-if (data && data.rates && data.rates.RON) {
-document.getElementById(${curr.toLowerCase()}-bnr).textContent = data.rates.RON.toFixed(4) + ' RON';
-document.getElementById('bnr-date').textContent = Actualizat: ${data.date} (Referință BCE);
+if (data && data.rate) {
+document.getElementById(curr + '-bnr').textContent = Number(data.rate).toFixed(4) + ' RON';
+if (data.date) {
+document.getElementById('bnr-date').textContent = 'Actualizat: ' + data.date + ' (Referință Oficială)';
 }
 }
 } catch (error) {
-document.getElementById('bnr-date').textContent = 'Cursul oficial este indisponibil momentan.';
+document.getElementById(curr + '-bnr').textContent = 'N/A';
+}
 }
 }
 loadOfficialRates();
