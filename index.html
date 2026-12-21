@@ -907,7 +907,7 @@
       colorTheme: 'dark'
     });
 
-    function loadNewsFeed(marketType) {
+        function loadNewsFeed(marketType) {
       const config = {
         isTransparent: true,
         displayMode: 'regular',
@@ -919,6 +919,9 @@
 
       if (marketType === 'all') {
         config.feedMode = 'all_symbols';
+      } else if (marketType === 'bvb') {
+        config.feedMode = 'symbol';
+        config.symbol = 'BVB:TLV';
       } else {
         config.feedMode = 'market';
         config.market = marketType;
