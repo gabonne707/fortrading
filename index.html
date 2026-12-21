@@ -173,24 +173,20 @@
 </head>
 <body>
 
-  <!-- Banda derulanta sus -->
   <div id="tv-ticker"></div>
 
-  <!-- Header Brand -->
   <header>
     <div class="brand">GPFX <span>Trading</span> <small>by Gabonne</small></div>
     <div class="live-badge">● PIAȚĂ LIVE</div>
   </header>
 
   <main class="container">
-    <!-- Sectiunea Principala -->
     <section class="hero">
       <h1>Work smart, not hard!</h1>
       <div class="warning-banner">⚠️ Pay attention, Day Trading is not a joke!</div>
       <p>Portalul tău pentru informații financiare, cursul valutar oficial, cotații interbancare, crypto și analiză tehnică în timp real.</p>
     </section>
 
-    <!-- Randul 1: Curs Oficial + Cotatii Interbancare -->
     <div class="grid-2">
       <div class="card">
         <h3>🏦 Curs Valutar Oficial</h3>
@@ -207,7 +203,6 @@
       </div>
     </div>
 
-    <!-- Randul 2: Top Crypto + Aur si Indici -->
     <div class="grid-equal">
       <div class="card">
         <h3>🪙 Top Criptomonede (Timp Real)</h3>
@@ -220,7 +215,6 @@
       </div>
     </div>
 
-    <!-- Randul 3: Calendar Economic + Analiza Tehnica -->
     <div class="grid-equal">
       <div class="card">
         <h3>📅 Calendar Economic (Știri Forex/Macro)</h3>
@@ -241,8 +235,7 @@
     &copy; 2026 <strong>GPFX Trading by Gabonne</strong>. Toate drepturile rezervate. Tranzacționarea implică riscuri financiare.
   </footer>
 
-  <script>
-    // 1. Functie care injecteaza curat widget-urile TradingView
+    <script>
     function loadTVWidget(containerId, scriptName, config) {
       const container = document.getElementById(containerId);
       if (!container) return;
@@ -258,7 +251,6 @@
       container.appendChild(script);
     }
 
-    // Banda Ticker
     loadTVWidget('tv-ticker', 'embed-widget-ticker-tape.js', {
       symbols: [
         { proName: 'FX_IDC:EURRON', title: 'EUR/RON' },
@@ -275,7 +267,6 @@
       locale: 'ro'
     });
 
-    // Valute Interbancare
     loadTVWidget('tv-forex', 'embed-widget-market-quotes.js', {
       width: '100%',
       height: 330,
@@ -293,7 +284,6 @@
       }]
     });
 
-    // Top Crypto
     loadTVWidget('tv-crypto', 'embed-widget-market-quotes.js', {
       width: '100%',
       height: 340,
@@ -312,7 +302,6 @@
       }]
     });
 
-    // Aur si Indici
     loadTVWidget('tv-commodities', 'embed-widget-market-quotes.js', {
       width: '100%',
       height: 340,
@@ -331,7 +320,6 @@
       }]
     });
 
-    // Calendar Economic
     loadTVWidget('tv-calendar', 'embed-widget-events.js', {
       width: '100%',
       height: 420,
@@ -342,7 +330,6 @@
       countryFilter: 'us,eu,gb,ch,ro'
     });
 
-    // Analiza Tehnica EUR/USD & BTC
     loadTVWidget('tv-ta-eurusd', 'embed-widget-technical-analysis.js', {
       interval: '1h',
       width: '100%',
@@ -357,31 +344,34 @@
 
     loadTVWidget('tv-ta-btc', 'embed-widget-technical-analysis.js', {
       interval: '1h',
-width: '100%',
-isTransparent: true,
-height: 400,
-symbol: 'BINANCE:BTCUSDT',
-showIntervalTabs: true,
-displayMode: 'single',
-locale: 'ro',
-colorTheme: 'dark'
-});
-// 2. Functie care preia cursul oficial prin Frankfurter API v2
-async function loadOfficialRates() {
-const currencies = ['eur', 'usd', 'chf', 'gbp'];
-for (const curr of currencies) {
-try {
-const response = await fetch('frankfurter.dev' + curr + '/ron');
-const data = await response.json();
-if (data && data.rate) {
-document.getElementById(curr + '-bnr').textContent = Number(data.rate).toFixed(4) + ' RON';
-if (data.date) {
-document.getElementById('bnr-date').textContent = 'Actualizat: ' + data.date + ' (Referință Oficială)';
-}
-}
-} catch (error) {
-document.getElementById(curr + '-bnr').textContent = 'N/A';
-}
-}
-}
-loadOfficialRates();
+      width: '100%',
+      isTransparent: true,
+      height: 400,
+      symbol: 'BINANCE:BTCUSDT',
+      showIntervalTabs: true,
+      displayMode: 'single',
+      locale: 'ro',
+      colorTheme: 'dark'
+    });
+
+    async function loadOfficialRates() {
+      const currencies = ['eur', 'usd', 'chf', 'gbp'];
+      for (const curr of currencies) {
+        try {
+          const response = await fetch('https://frankfurter.dev' + curr + '/ron');
+          const data = await response.json();
+          if (data && data.rate) {
+            document.getElementById(curr + '-bnr').textContent = Number(data.rate).toFixed(4) + ' RON';
+            if (data.date) {
+              document.getElementById('bnr-date').textContent = 'Actualizat: ' + data.date + ' (Referință Oficială)';
+            }
+          }
+        } catch (error) {
+          document.getElementById(curr + '-bnr').textContent = 'N/A';
+        }
+      }
+    }
+    loadOfficialRates();
+  </script>
+</body>
+</html>
