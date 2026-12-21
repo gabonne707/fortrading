@@ -8,11 +8,14 @@
     :root {
       --bg-main: #0b0e14;
       --bg-card: #151a24;
+      --bg-input: #0f131b;
       --border: #252d3d;
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
       --accent: #38bdf8;
+      --green: #10b981;
       --danger: #ef4444;
+      --warning: #f59e0b;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -54,7 +57,7 @@
 
     .live-badge {
       background: rgba(16, 185, 129, 0.15);
-      color: #10b981;
+      color: var(--green);
       padding: 0.25rem 0.75rem;
       border-radius: 999px;
       font-size: 0.75rem;
@@ -64,43 +67,91 @@
 
     .container {
       max-width: 1200px;
-      margin: 2rem auto;
+      margin: 1.5rem auto;
       padding: 0 1.5rem;
     }
 
     .hero {
       text-align: center;
-      padding: 2rem 1.5rem;
+      padding: 1.75rem 1.5rem;
       background: linear-gradient(145deg, #151a24, #10141d);
       border: 1px solid var(--border);
       border-radius: 12px;
-      margin-bottom: 2rem;
+      margin-bottom: 1.5rem;
     }
 
     .hero h1 {
-      font-size: 2.2rem;
+      font-size: 2.1rem;
       font-weight: 800;
       margin-bottom: 0.5rem;
     }
 
     .warning-banner {
       display: inline-block;
-      margin-top: 0.75rem;
-      padding: 0.5rem 1.2rem;
+      margin-top: 0.5rem;
+      padding: 0.45rem 1.1rem;
       background-color: rgba(239, 68, 68, 0.12);
       border: 1px solid var(--danger);
       color: var(--danger);
       border-radius: 8px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
     }
 
     .hero p {
       color: var(--text-muted);
-      margin-top: 1rem;
+      margin-top: 0.85rem;
+      font-size: 0.92rem;
+    }
+
+    /* Sesiuni Forex */
+    .sessions-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .session-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .session-info strong {
+      display: block;
       font-size: 0.95rem;
     }
 
+    .session-info span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+    }
+
+    .status-open {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--green);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .status-closed {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    /* Grid Layouts */
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 2fr;
@@ -123,10 +174,11 @@
 
     @media (max-width: 950px) {
       .grid-2, .grid-equal { grid-template-columns: 1fr; }
+      .sessions-bar { grid-template-columns: repeat(2, 1fr); }
     }
 
     @media (max-width: 600px) {
-      .ta-grid { grid-template-columns: 1fr; }
+      .ta-grid, .sessions-bar { grid-template-columns: 1fr; }
     }
 
     .card {
@@ -134,43 +186,105 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 1.5rem;
+      margin-bottom: 1.5rem;
     }
 
+    .grid-2 .card, .grid-equal .card { margin-bottom: 0; }
+
     .card h3 {
-      font-size: 1.1rem;
+      font-size: 1.08rem;
       margin-bottom: 1rem;
-      padding-bottom: 0.75rem;
+      padding-bottom: 0.7rem;
       border-bottom: 1px solid var(--border);
       color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
     }
 
     .bnr-date {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
-      margin-bottom: 1rem;
+      margin-bottom: 0.85rem;
     }
 
     .currency-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0.85rem 1rem;
+      padding: 0.7rem 0.95rem;
       background: var(--bg-main);
       border-radius: 8px;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.6rem;
       font-weight: 600;
+      font-size: 0.95rem;
     }
 
-    footer {
-      text-align: center;
-      padding: 2rem;
-      color: var(--text-muted);
-      font-size: 0.85rem;
-      margin-top: 3rem;
+    /* Convertor & Calculator Inputs */
+    .converter-box {
+      margin-top: 1rem;
+      padding-top: 1rem;
       border-top: 1px solid var(--border);
     }
 
-     .quick-links {
+    .converter-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input:focus, select:focus { border-color: var(--accent); }
+
+    .conv-result {
+      margin-top: 0.6rem;
+      padding: 0.6rem 0.85rem;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 8px;
+      font-weight: 700;
+      color: var(--accent);
+      text-align: center;
+      font-size: 0.95rem;
+    }
+
+    /* Butoane Chart & BVB */
+    .chart-tabs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 0.35rem 0.8rem;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .tab-btn.active, .tab-btn:hover {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .quick-links {
       display: flex;
       gap: 0.75rem;
       margin-top: 1.25rem;
@@ -183,7 +297,7 @@
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      padding: 0.6rem 1.1rem;
+      padding: 0.55rem 1rem;
       background-color: var(--bg-main);
       color: var(--accent);
       border: 1px solid var(--border);
@@ -191,7 +305,6 @@
       text-decoration: none;
       font-size: 0.85rem;
       font-weight: 600;
-      transition: all 0.2s ease;
     }
 
     .btn-link:hover {
@@ -200,6 +313,54 @@
       color: #ffffff;
     }
 
+    /* Risk Calculator Grid */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+    }
+
+    .calc-field label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .calc-outputs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .calc-res-card {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      text-align: center;
+    }
+
+    .calc-res-card small {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .calc-res-card strong {
+      font-size: 1.15rem;
+      color: var(--green);
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-top: 2rem;
+      border-top: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
@@ -215,9 +376,42 @@
     <section class="hero">
       <h1>Work smart, not hard!</h1>
       <div class="warning-banner">⚠️ Pay attention, Day Trading is not a joke!</div>
-      <p>Portalul tău pentru informații financiare, cursul valutar oficial, cotații interbancare, crypto și analiză tehnică în timp real.</p>
+      <p>Portalul tău pentru informații financiare, cursul valutar oficial, cotații interbancare, crypto, BVB și analiză tehnică în timp real.</p>
     </section>
 
+    <!-- Sesiuni Forex Live -->
+    <div class="sessions-bar">
+      <div class="session-box">
+        <div class="session-info">
+          <strong>🇷🇴 Ora României</strong>
+          <span id="ro-clock">--:--:--</span>
+        </div>
+        <span id="overlap-badge" class="status-pill status-closed">Așteptare</span>
+      </div>
+      <div class="session-box">
+        <div class="session-info">
+          <strong>🇯🇵 Sesiunea Tokyo</strong>
+          <span>02:00 – 11:00 (RO)</span>
+        </div>
+        <span id="sess-tokyo" class="status-pill status-closed">ÎNCHIS</span>
+      </div>
+      <div class="session-box">
+        <div class="session-info">
+          <strong>🇬🇧 Sesiunea Londra</strong>
+          <span>10:00 – 19:00 (RO)</span>
+        </div>
+        <span id="sess-london" class="status-pill status-closed">ÎNCHIS</span>
+      </div>
+      <div class="session-box">
+        <div class="session-info">
+          <strong>🇺🇸 Sesiunea New York</strong>
+          <span>15:00 – 00:00 (RO)</span>
+        </div>
+        <span id="sess-ny" class="status-pill status-closed">ÎNCHIS</span>
+      </div>
+    </div>
+
+    <!-- Randul 1: Curs Oficial + Convertor & Cotatii Interbancare -->
     <div class="grid-2">
       <div class="card">
         <h3>🏦 Curs Valutar Oficial</h3>
@@ -226,6 +420,20 @@
         <div class="currency-row"><span>🇺🇸 USD</span><span id="usd-bnr">...</span></div>
         <div class="currency-row"><span>🇨🇭 CHF</span><span id="chf-bnr">...</span></div>
         <div class="currency-row"><span>🇬🇧 GBP</span><span id="gbp-bnr">...</span></div>
+        
+        <div class="converter-box">
+          <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">Convertor Instant în RON</div>
+          <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+            <input type="number" id="conv-amount" value="100" min="1" style="width: 60%; padding: 0.5rem; background: var(--bg-main); border: 1px solid var(--border); color: #fff; border-radius: 6px;">
+            <select id="conv-currency" style="width: 40%; padding: 0.5rem; background: var(--bg-main); border: 1px solid var(--border); color: #fff; border-radius: 6px;">
+              <option value="EUR">EUR</option>
+              <option value="USD">USD</option>
+              <option value="CHF">CHF</option>
+              <option value="GBP">GBP</option>
+            </select>
+          </div>
+          <div id="conv-result" style="font-weight: 700; color: var(--accent); text-align: right;">497.00 RON</div>
+        </div>
       </div>
 
       <div class="card">
@@ -236,10 +444,60 @@
 
     <div class="grid-equal">
       <div class="card">
+        <h3>🕒 Sesiuni Forex Live (<span id="ro-time">--:--:--</span>)</h3>
+        <div class="currency-row"><span>🇯🇵 Tokyo (02:00 - 11:00)</span><span id="session-tokyo" class="session-status">...</span></div>
+        <div class="currency-row"><span>🇬🇧 Londra (10:00 - 19:00)</span><span id="session-london" class="session-status">...</span></div>
+        <div class="currency-row"><span>🇺🇸 New York (15:00 - 00:00)</span><span id="session-ny" class="session-status">...</span></div>
+      </div>
+
+      <div class="card">
+        <h3>🧮 Calculator Risk Management</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+          <div>
+            <label style="font-size: 0.8rem; color: var(--text-muted);">Sold Cont ($)</label>
+            <input type="number" id="calc-balance" value="5000" style="width: 100%; padding: 0.5rem; background: var(--bg-main); border: 1px solid var(--border); color: #fff; border-radius: 6px;">
+          </div>
+          <div>
+            <label style="font-size: 0.8rem; color: var(--text-muted);">Risc (%)</label>
+            <input type="number" id="calc-risk" value="1" step="0.1" style="width: 100%; padding: 0.5rem; background: var(--bg-main); border: 1px solid var(--border); color: #fff; border-radius: 6px;">
+          </div>
+          <div>
+            <label style="font-size: 0.8rem; color: var(--text-muted);">Stop Loss (Pips)</label>
+            <input type="number" id="calc-sl" value="20" style="width: 100%; padding: 0.5rem; background: var(--bg-main); border: 1px solid var(--border); color: #fff; border-radius: 6px;">
+          </div>
+          <div>
+            <label style="font-size: 0.8rem; color: var(--text-muted);">Activ</label>
+            <select id="calc-pair" style="width: 100%; padding: 0.5rem; background: var(--bg-main); border: 1px solid var(--border); color: #fff; border-radius: 6px;">
+              <option value="10">Forex Major ($10/pip)</option>
+              <option value="1">Aur XAU/USD ($1/pip)</option>
+            </select>
+          </div>
+        </div>
+        <div class="currency-row" style="margin-bottom: 0;">
+          <span>Mărime Poziție:</span>
+          <span id="calc-result" style="color: #10b981;">0.25 Lots</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 1.5rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem;">
+        <h3 style="margin: 0; border: none; padding: 0;">📊 Grafic Interactiv Live</h3>
+        <select id="chart-symbol-select" style="padding: 0.4rem 0.8rem; background: var(--bg-main); border: 1px solid var(--border); color: #fff; border-radius: 6px;">
+          <option value="FX:EURUSD">EUR / USD</option>
+          <option value="OANDA:XAUUSD">Aur (XAU/USD)</option>
+          <option value="BINANCE:BTCUSDT">Bitcoin (BTC)</option>
+          <option value="BVB:TLV">Banca Transilvania (BVB)</option>
+        </select>
+      </div>
+      <div id="tv-main-chart" style="height: 450px;"></div>
+    </div>
+
+    <div class="grid-equal">
+      <div class="card">
         <h3>🪙 Top Criptomonede (Timp Real)</h3>
         <div id="tv-crypto"></div>
       </div>
-
       <div class="card">
         <h3>🥇 Aur (XAU/USD) & Indici Bursieri</h3>
         <div id="tv-commodities"></div>
@@ -250,28 +508,21 @@
       <h3>🇷🇴 Bursa de Valori București (BVB)</h3>
       <div id="tv-bvb"></div>
       <div class="quick-links">
-        <a href="https://bvb.ro" target="_blank" rel="noopener noreferrer" class="btn-link">
-          📊 Indici Oficiali BVB
-        </a>
-        <a href="https://bvb.ro" target="_blank" rel="noopener noreferrer" class="btn-link">
-          📰 Comunicate & Știri BVB
-        </a>
-        <a href="https://tradeville.ro" target="_blank" rel="noopener noreferrer" class="btn-link">
-          📈 Analize TradeVille
-        </a>
+        <a href="https://bvb.ro" target="_blank" rel="noopener noreferrer" class="btn-link">📊 Indici BVB</a>
+        <a href="https://bvb.ro" target="_blank" rel="noopener noreferrer" class="btn-link">📰 Știri BVB</a>
+        <a href="https://tradeville.ro" target="_blank" rel="noopener noreferrer" class="btn-link">📈 TradeVille</a>
       </div>
     </div>
 
     <div class="grid-equal">
       <div class="card">
-        <h3>📅 Calendar Economic (Știri Forex/Macro)</h3>
+        <h3>📅 Calendar Economic</h3>
         <div id="tv-calendar"></div>
       </div>
-
       <div class="card">
-        <h3>🧭 Indicator Analiză Tehnică (Buy / Sell)</h3>
+        <h3>🧭 Analiză Tehnică (Buy / Sell)</h3>
         <div class="ta-grid">
-          <div id="tv-ta-xauusd"></div>
+          <div id="tv-ta-eurusd"></div>
           <div id="tv-ta-btc"></div>
         </div>
       </div>
@@ -281,33 +532,145 @@
   <footer>
     &copy; 2026 <strong>GPFX Trading by Gabonne</strong>. Toate drepturile rezervate. Tranzacționarea implică riscuri financiare.
   </footer>
+        
+  <script>
+    const tvBase = ['https:/', 'https://tradingview.com', 'external-embedding', ''].join('/');
+    const apiBase = ['https:/', 'api.frankfurter.dev', 'v2', 'rate', ''].join('/');
+    let loadedRates = { EUR: 4.97, USD: 4.60, CHF: 5.25, GBP: 5.95 };
 
-    <script>
     function loadTVWidget(containerId, scriptName, config) {
       const container = document.getElementById(containerId);
       if (!container) return;
+      container.innerHTML = '';
       const widgetDiv = document.createElement('div');
       widgetDiv.className = 'tradingview-widget-container__widget';
       const script = document.createElement('script');
       script.type = 'text/javascript';
       script.async = true;
-      script.src = 'https://s3.tradingview.com/external-embedding/' + scriptName;
+      script.src = tvBase + scriptName;
       script.text = JSON.stringify(config);
       container.className = 'tradingview-widget-container';
       container.appendChild(widgetDiv);
       container.appendChild(script);
     }
 
+    function updateForexSessions() {
+      const now = new Date();
+      const utcHour = now.getUTCHours();
+      const roTimeEl = document.getElementById('ro-time');
+      if (roTimeEl) {
+        roTimeEl.textContent = now.toLocaleTimeString('ro-RO', { timeZone: 'Europe/Bucharest' });
+      }
+
+      const sessions = [
+        { id: 'session-tokyo', open: 0, close: 9 },
+        { id: 'session-london', open: 8, close: 17 },
+        { id: 'session-ny', open: 13, close: 22 }
+      ];
+
+      sessions.forEach(s => {
+        const el = document.getElementById(s.id);
+        if (!el) return;
+        const isOpen = utcHour >= s.open && utcHour < s.close;
+        el.textContent = isOpen ? 'DESCHIS' : 'ÎNCHIS';
+        el.className = 'session-status ' + (isOpen ? 'status-open' : 'status-closed');
+      });
+    }
+    setInterval(updateForexSessions, 1000);
+    updateForexSessions();
+
+    function calculatePosition() {
+      const balance = parseFloat(document.getElementById('calc-balance').value) || 0;
+      const riskPct = parseFloat(document.getElementById('calc-risk').value) || 0;
+      const slPips = parseFloat(document.getElementById('calc-sl').value) || 0;
+      const pipValue = parseFloat(document.getElementById('calc-pair').value) || 10;
+
+      const riskMoney = balance * (riskPct / 100);
+      const lots = (slPips > 0 && pipValue > 0) ? (riskMoney / (slPips * pipValue)) : 0;
+
+      const resEl = document.getElementById('calc-result');
+      if (resEl) {
+        resEl.textContent = lots.toFixed(2) + ' Lots (Risc: $' + riskMoney.toFixed(2) + ')';
+      }
+    }
+
+    ['calc-balance', 'calc-risk', 'calc-sl', 'calc-pair'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', calculatePosition);
+    });
+    calculatePosition();
+
+    function loadMainChart(symbol) {
+      loadTVWidget('tv-main-chart', 'embed-widget-advanced-chart.js', {
+        autosize: true,
+        symbol: symbol,
+        interval: '60',
+        timezone: 'Europe/Bucharest',
+        theme: 'dark',
+        style: '1',
+        locale: 'ro',
+        enable_publishing: false,
+        allow_symbol_change: true,
+        support_host: 'https://tradingview.com'
+      });
+    }
+    loadMainChart('FX:EURUSD');
+
+    const chartSel = document.getElementById('chart-symbol-select');
+    if (chartSel) {
+      chartSel.addEventListener('change', function() {
+        loadMainChart(this.value);
+      });
+    }
+
+    function updateConverter() {
+      const amount = parseFloat(document.getElementById('conv-amount').value) || 0;
+      const curr = document.getElementById('conv-currency').value;
+      const rate = loadedRates[curr] || 0;
+      const convRes = document.getElementById('conv-result');
+      if (convRes) {
+        convRes.textContent = (amount * rate).toFixed(2) + ' RON';
+      }
+    }
+
+    const convAmt = document.getElementById('conv-amount');
+    const convCur = document.getElementById('conv-currency');
+    if (convAmt) convAmt.addEventListener('input', updateConverter);
+    if (convCur) convCur.addEventListener('change', updateConverter);
+
+    async function loadOfficialRates() {
+      const currencies = ['EUR', 'USD', 'CHF', 'GBP'];
+      for (const curr of currencies) {
+        try {
+          const response = await fetch(apiBase + curr.toLowerCase() + '/ron');
+          const data = await response.json();
+          if (data && data.rate) {
+            loadedRates[curr] = Number(data.rate);
+            const rowEl = document.getElementById(curr.toLowerCase() + '-bnr');
+            if (rowEl) rowEl.textContent = loadedRates[curr].toFixed(4) + ' RON';
+            const dateEl = document.getElementById('bnr-date');
+            if (dateEl && data.date) {
+              dateEl.textContent = 'Actualizat: ' + data.date + ' (Referință Oficială)';
+            }
+          }
+        } catch (error) {
+          const rowEl = document.getElementById(curr.toLowerCase() + '-bnr');
+          if (rowEl) rowEl.textContent = loadedRates[curr].toFixed(4) + ' RON (est.)';
+        }
+      }
+      updateConverter();
+    }
+    loadOfficialRates();
+
     loadTVWidget('tv-ticker', 'embed-widget-ticker-tape.js', {
       symbols: [
-        { proName: 'BVB:BET', title: 'Indicele BET' },
-        { proName: 'BVB:TLV', title: 'Banca Transilvania' },
         { proName: 'FX_IDC:EURRON', title: 'EUR/RON' },
         { proName: 'FX_IDC:USDRON', title: 'USD/RON' },
         { proName: 'BINANCE:BTCUSDT', title: 'Bitcoin' },
         { proName: 'BINANCE:ETHUSDT', title: 'Ethereum' },
         { proName: 'OANDA:XAUUSD', title: 'Aur' },
-        { proName: 'FOREXCOM:SPXUSD', title: 'S&P 500' }
+        { proName: 'FOREXCOM:SPXUSD', title: 'S&P 500' },
+        { proName: 'BVB:BET', title: 'Indicele BET' }
       ],
       showSymbolLogo: true,
       isTransparent: false,
@@ -369,19 +732,9 @@
       }]
     });
 
-    loadTVWidget('tv-calendar', 'embed-widget-events.js', {
-      width: '100%',
-      height: 420,
-      colorTheme: 'dark',
-      isTransparent: true,
-      locale: 'ro',
-      importanceFilter: '0,1',
-      countryFilter: 'us,eu,gb,ch,ro'
-    });
-
     loadTVWidget('tv-bvb', 'embed-widget-market-quotes.js', {
       width: '100%',
-      height: 360,
+      height: 350,
       locale: 'ro',
       colorTheme: 'dark',
       isTransparent: true,
@@ -393,15 +746,22 @@
           { name: 'BVB:H2O', displayName: 'Hidroelectrica (H2O)' },
           { name: 'BVB:SNP', displayName: 'OMV Petrom (SNP)' },
           { name: 'BVB:SNG', displayName: 'Romgaz (SNG)' },
-          { name: 'BVB:SNN', displayName: 'Nuclearelectrica (SNN)' },
-          { name: 'BVB:BRD', displayName: 'BRD Groupe Société Générale' },
-          { name: 'BVB:DIGI', displayName: 'Digi Communications (DIGI)' }
+          { name: 'BVB:SNN', displayName: 'Nuclearelectrica (SNN)' }
         ]
       }]
     });
 
-      
-    loadTVWidget('tv-ta-xauusd', 'embed-widget-technical-analysis.js', {
+    loadTVWidget('tv-calendar', 'embed-widget-events.js', {
+      width: '100%',
+      height: 420,
+      colorTheme: 'dark',
+      isTransparent: true,
+      locale: 'ro',
+      importanceFilter: '0,1',
+      countryFilter: 'us,eu,gb,ch,ro'
+    });
+
+    loadTVWidget('tv-ta-eurusd', 'embed-widget-technical-analysis.js', {
       interval: '1h',
       width: '100%',
       isTransparent: true,
@@ -424,57 +784,6 @@
       locale: 'ro',
       colorTheme: 'dark'
     });
-
-    const bnrFields = {
-      EUR: 'eur-bnr',
-      USD: 'usd-bnr',
-      CHF: 'chf-bnr',
-      GBP: 'gbp-bnr'
-    };
-
-    async function loadOfficialRates() {
-      const dateElement = document.getElementById('bnr-date');
-
-      try {
-        const response = await fetch(`./bnr.xml?v=${Date.now()}`, { cache: 'no-store' });
-        if (!response.ok) {
-          throw new Error(`BNR feed returned HTTP ${response.status}`);
-        }
-
-        const xml = new DOMParser().parseFromString(await response.text(), 'application/xml');
-        if (xml.querySelector('parsererror')) {
-          throw new Error('BNR feed contains invalid XML');
-        }
-
-        const cube = xml.getElementsByTagNameNS('*', 'Cube')[0];
-        const date = cube?.getAttribute('date');
-        if (!date) {
-          throw new Error('BNR feed is missing its publication date');
-        }
-
-        const rates = new Map(
-          Array.from(xml.getElementsByTagNameNS('*', 'Rate'))
-            .map((rate) => [rate.getAttribute('currency'), rate.textContent.trim()])
-        );
-
-        for (const [currency, elementId] of Object.entries(bnrFields)) {
-          const value = rates.get(currency);
-          if (!value) {
-            throw new Error(`BNR feed is missing the ${currency} rate`);
-          }
-
-          document.getElementById(elementId).textContent =
-            `${Number(value).toLocaleString('ro-RO', { minimumFractionDigits: 4, maximumFractionDigits: 4 })} RON`;
-        }
-
-        dateElement.textContent = `Curs oficial BNR (${date})`;
-      } catch (error) {
-        dateElement.textContent = 'Cursurile BNR nu sunt disponibile momentan.';
-        console.error('Nu s-au putut încărca ratele BNR:', error);
-      }
-    }
-
-    loadOfficialRates();
   </script>
 </body>
 </html>
