@@ -914,29 +914,65 @@
 
       if (marketType === 'bvb') {
         container.className = '';
-        container.innerHTML = '<div style="padding: 1rem; color: var(--text-muted);">Se încarcă știrile BVB...</div>';
+        container.textContent = 'Se încarcă știrile BVB...';
         try {
-          const rssUrl = encodeURIComponent('https://zf.ro');
-          const res = await fetch('https://rss2json.com' + rssUrl);
-          const data = await res.json();
-
-          if (data && data.items && data.items.length > 0) {
-            let html = '<div style="display: flex; flex-direction: column; gap: 0.75rem; max-height: 450px; overflow-y: auto; padding-right: 0.5rem;">';
-            data.items.slice(0, 10).forEach(item => {
-              const pubDate = item.pubDate ? item.pubDate.split(' ')[0] : '';
-              html += `
-                <a href="${item.link}" target="_blank" rel="noopener noreferrer" style="display: block; padding: 0.85rem 1rem; background: var(--bg-main); border: 1px solid var(--border); border-radius: 8px; text-decoration: none; transition: border-color 0.2s;">
-                  <div style="font-weight: 600; color: var(--text-main); margin-bottom: 0.25rem; font-size: 0.95rem;">${item.title}</div>
-                  <div style="font-size: 0.78rem; color: var(--accent);">Ziarul Financiar • ${pubDate}</div>
-                </a>`;
-            });
-            html += '</div>';
-            container.innerHTML = html;
-          } else {
-            container.innerHTML = '<div style="padding: 1rem; color: var(--text-muted);">Nu sunt știri disponibile momentan.</div>';
+          const rssUrl = encodeURIComponent('https://www.zf.ro/rss');
+          const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${rssUrl}`);
+          if (!res.ok) {
+            throw new Error(`RSS feed returned HTTP ${res.status}`);
           }
-        } catch (err) {
-          container.innerHTML = '<div style="padding: 1rem; color: var(--danger);">Eroare la încărcarea fluxului de știri BVB.</div>';
+
+          const data = await res.json();
+          if (data.status !== 'ok' || !Array.isArray(data.items)) {
+            throw new Error(data.message || 'RSS feed returned an invalid response');
+          }
+
+          const items = data.items.slice(0, 10);
+          if (items.length === 0) {
+            container.textContent = 'Nu sunt știri disponibile momentan.';
+            return;
+          }
+
+          const list = document.createElement('div');
+          list.style.cssText = 'display:flex;flex-direction:column;gap:0.75rem;max-height:450px;overflow-y:auto;padding-right:0.5rem';
+          for (const item of items) {
+            if (typeof item.title !== 'string' || typeof item.link !== 'string') continue;
+
+            let articleUrl;
+            try {
+              articleUrl = new URL(item.link, 'https://www.zf.ro');
+            } catch {
+              continue;
+            }
+            if (articleUrl.protocol !== 'https:') continue;
+
+            const article = document.createElement('a');
+            article.href = articleUrl.href;
+            article.target = '_blank';
+            article.rel = 'noopener noreferrer';
+            article.style.cssText = 'display:block;padding:0.85rem 1rem;background:var(--bg-main);border:1px solid var(--border);border-radius:8px;text-decoration:none';
+
+            const title = document.createElement('div');
+            title.textContent = item.title;
+            title.style.cssText = 'font-weight:600;color:var(--text-main);margin-bottom:0.25rem;font-size:0.95rem';
+            article.appendChild(title);
+
+            const date = item.pubDate ? new Date(item.pubDate) : null;
+            const publication = document.createElement('div');
+            publication.textContent = `Ziarul Financiar${date && !Number.isNaN(date.valueOf()) ? ` • ${date.toLocaleDateString('ro-RO')}` : ''}`;
+            publication.style.cssText = 'font-size:0.78rem;color:var(--accent)';
+            article.appendChild(publication);
+            list.appendChild(article);
+          }
+
+          if (list.childElementCount === 0) {
+            container.textContent = 'Nu sunt știri valide disponibile momentan.';
+            return;
+          }
+          container.replaceChildren(list);
+        } catch (error) {
+          console.error('Nu s-au putut încărca știrile BVB:', error);
+          container.textContent = 'Eroare la încărcarea fluxului de știri BVB.';
         }
         return;
       }
