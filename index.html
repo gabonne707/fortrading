@@ -169,6 +169,37 @@
       margin-top: 3rem;
       border-top: 1px solid var(--border);
     }
+
+     .quick-links {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.1rem;
+      background-color: var(--bg-main);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .btn-link:hover {
+      background-color: rgba(56, 189, 248, 0.12);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
   </style>
 </head>
 <body>
@@ -218,6 +249,23 @@
     <div class="card" style="margin-bottom: 1.5rem;">
       <h3>🇷🇴 Bursa de Valori București (BVB)</h3>
       <div id="tv-bvb"></div>
+    </div>
+
+    <div class="card" style="margin-bottom: 1.5rem;">
+      <h3>🇷🇴 Bursa de Valori București (BVB)</h3>
+      <div id="tv-bvb"></div>
+      
+      <div class="quick-links">
+        <a href="https://bvb.ro" target="_blank" rel="noopener noreferrer" class="btn-link">
+          📊 Indici Oficiali BVB
+        </a>
+        <a href="https://bvb.ro" target="_blank" rel="noopener noreferrer" class="btn-link">
+          📰 Comunicate & Știri BVB
+        </a>
+        <a href="https://tradeville.ro" target="_blank" rel="noopener noreferrer" class="btn-link">
+          📈 Analize TradeVille
+        </a>
+      </div>
     </div>
 
     <div class="grid-equal">
