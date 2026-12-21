@@ -361,6 +361,68 @@
       margin-top: 2rem;
       border-top: 1px solid var(--border);
     }
+
+        html { scroll-behavior: smooth; }
+
+    .live-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .live-badge {
+      background: rgba(16, 185, 129, 0.15);
+      color: #10b981;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      cursor: pointer;
+    }
+
+    .live-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 120%;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-width: 220px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      z-index: 200;
+      overflow: hidden;
+    }
+
+    .live-menu.show {
+      display: block;
+    }
+
+    .live-menu a, .live-menu button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 0.75rem 1rem;
+      background: none;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-family: inherit;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .live-menu a:last-child, .live-menu button:last-child {
+      border-bottom: none;
+    }
+
+    .live-menu a:hover, .live-menu button:hover {
+      background-color: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+    }
+
+    
   </style>
 </head>
 <body>
@@ -369,7 +431,22 @@
 
   <header>
     <div class="brand">GaPoFX <span>Trading</span> <small>by Gabonne</small></div>
-    <div class="live-badge">● PIAȚĂ LIVE</div>
+        <div class="live-dropdown">
+      <button onclick="document.getElementById('liveMenu').classList.toggle('show')" class="live-badge">
+        ● PIAȚĂ LIVE ▾
+      </button>
+      <div id="liveMenu" class="live-menu">
+        <a href="#grafic-live" onclick="document.getElementById('liveMenu').classList.remove('show')">
+          📊 Mergi la Graficul Live
+        </a>
+        <a href="https://youtube.com" target="_blank" rel="noopener noreferrer">
+          📺 Știri Financiare Live (TV)
+        </a>
+        <button onclick="location.reload();">
+          🔄 Actualizează Datele Paginii
+        </button>
+      </div>
+    </div>
   </header>
 
   <main class="container">
@@ -480,7 +557,7 @@
       </div>
     </div>
 
-    <div class="card" style="margin-bottom: 1.5rem;">
+    <div id="grafic-live" class="card" style="margin-bottom: 1.5rem;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem;">
         <h3 style="margin: 0; border: none; padding: 0;">📊 Grafic Interactiv Live</h3>
         <select id="chart-symbol-select" style="padding: 0.4rem 0.8rem; background: var(--bg-main); border: 1px solid var(--border); color: #fff; border-radius: 6px;">
@@ -815,6 +892,16 @@
       locale: 'ro',
       colorTheme: 'dark'
     });
+
+        window.addEventListener('click', function(e) {
+      if (!e.target.matches('.live-badge')) {
+        const menu = document.getElementById('liveMenu');
+        if (menu && menu.classList.contains('show')) {
+          menu.classList.remove('show');
+        }
+      }
+    });
+    
   </script>
 </body>
 </html>
