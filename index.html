@@ -907,7 +907,40 @@
       colorTheme: 'dark'
     });
 
-        function loadNewsFeed(marketType) {
+
+        async function loadNewsFeed(marketType) {
+      const container = document.getElementById('tv-news');
+      if (!container) return;
+
+      if (marketType === 'bvb') {
+        container.className = '';
+        container.innerHTML = '<div style="padding: 1rem; color: var(--text-muted);">Se încarcă știrile BVB...</div>';
+        try {
+          const rssUrl = encodeURIComponent('https://zf.ro');
+          const res = await fetch('https://rss2json.com' + rssUrl);
+          const data = await res.json();
+
+          if (data && data.items && data.items.length > 0) {
+            let html = '<div style="display: flex; flex-direction: column; gap: 0.75rem; max-height: 450px; overflow-y: auto; padding-right: 0.5rem;">';
+            data.items.slice(0, 10).forEach(item => {
+              const pubDate = item.pubDate ? item.pubDate.split(' ')[0] : '';
+              html += `
+                <a href="${item.link}" target="_blank" rel="noopener noreferrer" style="display: block; padding: 0.85rem 1rem; background: var(--bg-main); border: 1px solid var(--border); border-radius: 8px; text-decoration: none; transition: border-color 0.2s;">
+                  <div style="font-weight: 600; color: var(--text-main); margin-bottom: 0.25rem; font-size: 0.95rem;">${item.title}</div>
+                  <div style="font-size: 0.78rem; color: var(--accent);">Ziarul Financiar • ${pubDate}</div>
+                </a>`;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+          } else {
+            container.innerHTML = '<div style="padding: 1rem; color: var(--text-muted);">Nu sunt știri disponibile momentan.</div>';
+          }
+        } catch (err) {
+          container.innerHTML = '<div style="padding: 1rem; color: var(--danger);">Eroare la încărcarea fluxului de știri BVB.</div>';
+        }
+        return;
+      }
+
       const config = {
         isTransparent: true,
         displayMode: 'regular',
@@ -919,9 +952,6 @@
 
       if (marketType === 'all') {
         config.feedMode = 'all_symbols';
-      } else if (marketType === 'bvb') {
-        config.feedMode = 'symbol';
-        config.symbol = 'BVB:TLV';
       } else {
         config.feedMode = 'market';
         config.market = marketType;
