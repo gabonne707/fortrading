@@ -680,8 +680,15 @@
     <!-- Rand nou: Calculator Risk/Reward + Checklist Disciplina -->
     <div class="grid-equal">
       <!-- Calculator Risk/Reward -->
+           <!-- Calculator Risk/Reward -->
       <div class="card">
-        <h3>⚖️ Calculator Risk / Reward (Entry, SL, TP)</h3>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem;">
+          <h3 style="margin: 0; border: none; padding: 0;">⚖️ Calculator Risk / Reward</h3>
+          <button onclick="toggleRRDirection()" style="background: rgba(56, 189, 248, 0.12); border: 1px solid var(--accent); color: var(--accent); padding: 0.25rem 0.65rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700; cursor: pointer;">
+            ⇄ BUY / SELL
+          </button>
+        </div>
+
         <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem;">
           <div>
             <label style="font-size: 0.8rem; color: var(--text-muted);">Preț Entry</label>
