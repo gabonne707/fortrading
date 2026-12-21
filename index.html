@@ -244,7 +244,7 @@
       const script = document.createElement('script');
       script.type = 'text/javascript';
       script.async = true;
-      script.src = 'https://tradingview.com' + scriptName;
+      script.src = 'https://s3.tradingview.com/external-embedding/' + scriptName;
       script.text = JSON.stringify(config);
       container.className = 'tradingview-widget-container';
       container.appendChild(widgetDiv);
@@ -354,23 +354,55 @@
       colorTheme: 'dark'
     });
 
+    const bnrFields = {
+      EUR: 'eur-bnr',
+      USD: 'usd-bnr',
+      CHF: 'chf-bnr',
+      GBP: 'gbp-bnr'
+    };
+
     async function loadOfficialRates() {
-      const currencies = ['eur', 'usd', 'chf', 'gbp'];
-      for (const curr of currencies) {
-        try {
-          const response = await fetch('https://frankfurter.dev' + curr + '/ron');
-          const data = await response.json();
-          if (data && data.rate) {
-            document.getElementById(curr + '-bnr').textContent = Number(data.rate).toFixed(4) + ' RON';
-            if (data.date) {
-              document.getElementById('bnr-date').textContent = 'Actualizat: ' + data.date + ' (Referință Oficială)';
-            }
-          }
-        } catch (error) {
-          document.getElementById(curr + '-bnr').textContent = 'N/A';
+      const dateElement = document.getElementById('bnr-date');
+
+      try {
+        const response = await fetch(`./bnr.xml?v=${Date.now()}`, { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error(`BNR feed returned HTTP ${response.status}`);
         }
+
+        const xml = new DOMParser().parseFromString(await response.text(), 'application/xml');
+        if (xml.querySelector('parsererror')) {
+          throw new Error('BNR feed contains invalid XML');
+        }
+
+        const cube = xml.getElementsByTagNameNS('*', 'Cube')[0];
+        const date = cube?.getAttribute('date');
+        if (!date) {
+          throw new Error('BNR feed is missing its publication date');
+        }
+
+        const rates = new Map(
+          Array.from(xml.getElementsByTagNameNS('*', 'Rate'))
+            .map((rate) => [rate.getAttribute('currency'), rate.textContent.trim()])
+        );
+
+        for (const [currency, elementId] of Object.entries(bnrFields)) {
+          const value = rates.get(currency);
+          if (!value) {
+            throw new Error(`BNR feed is missing the ${currency} rate`);
+          }
+
+          document.getElementById(elementId).textContent =
+            `${Number(value).toLocaleString('ro-RO', { minimumFractionDigits: 4, maximumFractionDigits: 4 })} RON`;
+        }
+
+        dateElement.textContent = `Curs oficial BNR (${date})`;
+      } catch (error) {
+        dateElement.textContent = 'Cursurile BNR nu sunt disponibile momentan.';
+        console.error('Nu s-au putut încărca ratele BNR:', error);
       }
     }
+
     loadOfficialRates();
   </script>
 </body>
