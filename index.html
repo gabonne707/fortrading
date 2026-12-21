@@ -556,25 +556,56 @@
 
     function updateForexSessions() {
       const now = new Date();
-      const utcHour = now.getUTCHours();
-      const roTimeEl = document.getElementById('ro-time');
-      if (roTimeEl) {
-        roTimeEl.textContent = now.toLocaleTimeString('ro-RO', { timeZone: 'Europe/Bucharest' });
-      }
+      const timeParts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Bucharest',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hourCycle: 'h23'
+      }).formatToParts(now);
+      const time = Object.fromEntries(timeParts.map(({ type, value }) => [type, value]));
+      const localMinutes = Number(time.hour) * 60 + Number(time.minute);
+      const timeText = `${time.hour}:${time.minute}:${time.second}`;
+      const isWeekday = !['Sat', 'Sun'].includes(
+        new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Bucharest', weekday: 'short' }).format(now)
+      );
 
       const sessions = [
-        { id: 'session-tokyo', open: 0, close: 9 },
-        { id: 'session-london', open: 8, close: 17 },
-        { id: 'session-ny', open: 13, close: 22 }
+        { name: 'tokyo', open: 120, close: 660 },
+        { name: 'london', open: 600, close: 1140 },
+        { name: 'ny', open: 900, close: 1440 }
       ];
 
-      sessions.forEach(s => {
-        const el = document.getElementById(s.id);
-        if (!el) return;
-        const isOpen = utcHour >= s.open && utcHour < s.close;
-        el.textContent = isOpen ? 'DESCHIS' : 'ÎNCHIS';
-        el.className = 'session-status ' + (isOpen ? 'status-open' : 'status-closed');
+      const clock = document.getElementById('ro-clock');
+      if (clock) clock.textContent = timeText;
+      const detailClock = document.getElementById('ro-time');
+      if (detailClock) detailClock.textContent = timeText;
+
+      const openSessions = {};
+      sessions.forEach(({ name, open, close }) => {
+        const isOpen = isWeekday && localMinutes >= open && localMinutes < close;
+        openSessions[name] = isOpen;
+
+        for (const [id, className] of [
+          [`sess-${name}`, 'status-pill'],
+          [`session-${name}`, 'session-status']
+        ]) {
+          const element = document.getElementById(id);
+          if (!element) continue;
+          element.textContent = isOpen ? 'DESCHIS' : 'ÎNCHIS';
+          element.className = `${className} ${isOpen ? 'status-open' : 'status-closed'}`;
+        }
       });
+
+      const overlapBadge = document.getElementById('overlap-badge');
+      if (overlapBadge) {
+        const isOverlap = openSessions.london && openSessions.ny;
+        const hasOpenSession = Object.values(openSessions).some(Boolean);
+        overlapBadge.textContent = isOverlap
+          ? 'SUPRAPUNERE'
+          : hasOpenSession ? 'PIAȚĂ ACTIVĂ' : 'PIAȚĂ ÎNCHISĂ';
+        overlapBadge.className = `status-pill ${hasOpenSession ? 'status-open' : 'status-closed'}`;
+      }
     }
     setInterval(updateForexSessions, 1000);
     updateForexSessions();
