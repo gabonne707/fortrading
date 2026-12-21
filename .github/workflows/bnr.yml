@@ -1,4 +1,3 @@
-
 name: Actualizare Curs BNR
 on:
   schedule:
@@ -17,8 +16,13 @@ jobs:
         run: |
           curl --fail --show-error --silent --location \
             --retry 3 --max-time 30 \
-            "https://www.bnr.ro/nbrfxrates.xml" \
-            --output bnr.xml
+            --output bnr.xml \
+            --write-out 'HTTP=%{http_code} TYPE=%{content_type} BYTES=%{size_download}\n' \
+            "https://www.bnr.ro/nbrfxrates.xml"
+
+          test -s bnr.xml || { echo "Răspunsul BNR este gol"; exit 1; }
+          head -c 300 bnr.xml
+          echo
 
           python - <<'PY'
           import xml.etree.ElementTree as ET
