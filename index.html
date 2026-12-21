@@ -422,6 +422,63 @@
       color: var(--accent);
     }
 
+        .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.7rem 0.9rem;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 0.6rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 0.9rem;
+    }
+
+    .checklist-item:hover {
+      border-color: var(--accent);
+    }
+
+    .checklist-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #10b981;
+      cursor: pointer;
+    }
+
+    .checklist-item.checked {
+      border-color: rgba(16, 185, 129, 0.4);
+      background: rgba(16, 185, 129, 0.08);
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    #back-to-top {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      background-color: var(--accent);
+      color: #0b0e14;
+      border: none;
+      border-radius: 50%;
+      width: 46px;
+      height: 46px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    #back-to-top:hover {
+      transform: translateY(-3px);
+    }
+
     
   </style>
 </head>
@@ -620,6 +677,67 @@
       <div id="tv-news"></div>
     </div>
 
+    <!-- Rand nou: Calculator Risk/Reward + Checklist Disciplina -->
+    <div class="grid-equal">
+      <!-- Calculator Risk/Reward -->
+      <div class="card">
+        <h3>⚖️ Calculator Risk / Reward (Entry, SL, TP)</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem;">
+          <div>
+            <label style="font-size: 0.8rem; color: var(--text-muted);">Preț Entry</label>
+            <input type="number" id="rr-entry" value="1.0850" step="0.0001" style="width: 100%; padding: 0.5rem; background: var(--bg-main); border: 1px solid var(--border); color: #fff; border-radius: 6px;">
+          </div>
+          <div>
+            <label style="font-size: 0.8rem; color: var(--text-muted);">Stop Loss (SL)</label>
+            <input type="number" id="rr-sl" value="1.0820" step="0.0001" style="width: 100%; padding: 0.5rem; background: var(--bg-main); border: 1px solid var(--border); color: #fff; border-radius: 6px;">
+          </div>
+          <div>
+            <label style="font-size: 0.8rem; color: var(--text-muted);">Take Profit (TP)</label>
+            <input type="number" id="rr-tp" value="1.0940" step="0.0001" style="width: 100%; padding: 0.5rem; background: var(--bg-main); border: 1px solid var(--border); color: #fff; border-radius: 6px;">
+          </div>
+        </div>
+
+        <div class="currency-row" style="margin-bottom: 0.6rem;">
+          <span>Direcție Tranzacție:</span>
+          <span id="rr-direction" style="color: #10b981;">BUY (Long)</span>
+        </div>
+        <div class="currency-row" style="margin-bottom: 0;">
+          <span>Raport Risk / Reward:</span>
+          <span id="rr-ratio" style="color: var(--accent); font-size: 1.05rem;">1 : 3.00</span>
+        </div>
+      </div>
+
+      <!-- Checklist Disciplina Pre-Trading -->
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem;">
+          <h3 style="margin: 0; border: none; padding: 0;">✅ Checklist Disciplină Pre-Trading</h3>
+          <button onclick="resetChecklist()" style="background: none; border: 1px solid var(--border); color: var(--text-muted); padding: 0.25rem 0.6rem; border-radius: 6px; font-size: 0.75rem; cursor: pointer;">Resetează</button>
+        </div>
+
+        <label class="checklist-item">
+          <input type="checkbox" class="trade-check">
+          <span>Am verificat Calendarul Economic (fără știri majore iminente)</span>
+        </label>
+        <label class="checklist-item">
+          <input type="checkbox" class="trade-check">
+          <span>Trendul pe timeframe mare (H4 / D1) confirmă direcția</span>
+        </label>
+        <label class="checklist-item">
+          <input type="checkbox" class="trade-check">
+          <span>Raportul Risk/Reward este minim 1 : 2</span>
+        </label>
+        <label class="checklist-item">
+          <input type="checkbox" class="trade-check">
+          <span>Riscul pe poziție nu depășește 1% – 2% din cont</span>
+        </label>
+
+        <div id="checklist-status" style="margin-top: 0.75rem; font-size: 0.85rem; font-weight: 600; text-align: right; color: var(--text-muted);">
+          0 / 4 reguli îndeplinite
+        </div>
+      </div>
+    </div>
+
+  
   <footer>
     &copy; 2026 <strong>GaPoFX Trading by Gabonne</strong>. Toate drepturile rezervate. Tranzacționarea implică riscuri financiare.
   </footer>
@@ -1015,5 +1133,8 @@
     });
     
   </script>
+
+      <!-- Buton plutitor Inapoi Sus -->
+    <button id="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Înapoi sus">↑</button>
 </body>
 </html>
