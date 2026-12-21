@@ -1186,6 +1186,31 @@
     });
     calculateRR();
 
+        function toggleRRDirection() {
+      const entryEl = document.getElementById('rr-entry');
+      const slEl = document.getElementById('rr-sl');
+      const tpEl = document.getElementById('rr-tp');
+
+      const entry = parseFloat(entryEl.value) || 0;
+      const sl = parseFloat(slEl.value) || 0;
+      const tp = parseFloat(tpEl.value) || 0;
+
+      if (entry === 0) return;
+
+      // Detectam cate zecimale foloseste activul (ex: 4 pentru EUR/USD, 2 pentru Aur/Crypto)
+      const decMatch = entryEl.value.split('.')[1];
+      const decimals = decMatch ? decMatch.length : 2;
+
+      const slDiff = entry - sl;
+      const tpDiff = tp - entry;
+
+      slEl.value = (entry + slDiff).toFixed(decimals);
+      tpEl.value = (entry - tpDiff).toFixed(decimals);
+
+      calculateRR();
+    }
+
+
     // 2. Logica Checklist Disciplina
     const checkboxes = document.querySelectorAll('.trade-check');
     function updateChecklist() {
