@@ -1131,6 +1131,94 @@
         }
       }
     });
+
+    // 1. Calculator Risk / Reward
+    function calculateRR() {
+      const entry = parseFloat(document.getElementById('rr-entry').value) || 0;
+      const sl = parseFloat(document.getElementById('rr-sl').value) || 0;
+      const tp = parseFloat(document.getElementById('rr-tp').value) || 0;
+
+      const dirEl = document.getElementById('rr-direction');
+      const ratioEl = document.getElementById('rr-ratio');
+      if (!dirEl || !ratioEl) return;
+
+      const risk = Math.abs(entry - sl);
+      const reward = Math.abs(tp - entry);
+
+      if (entry === 0 || risk === 0) {
+        dirEl.textContent = 'Date incomplete';
+        dirEl.style.color = 'var(--text-muted)';
+        ratioEl.textContent = '—';
+        return;
+      }
+
+      const isBuy = sl < entry && tp > entry;
+      const isSell = sl > entry && tp < entry;
+
+      if (!isBuy && !isSell) {
+        dirEl.textContent = 'SL/TP invalid față de Entry';
+        dirEl.style.color = 'var(--danger)';
+        ratioEl.textContent = '—';
+        return;
+      }
+
+      dirEl.textContent = isBuy ? 'BUY (Long)' : 'SELL (Short)';
+      dirEl.style.color = isBuy ? '#10b981' : '#ef4444';
+
+      const rr = reward / risk;
+      ratioEl.textContent = '1 : ' + rr.toFixed(2);
+      ratioEl.style.color = rr >= 2 ? '#10b981' : (rr >= 1.5 ? '#f59e0b' : '#ef4444');
+    }
+
+    ['rr-entry', 'rr-sl', 'rr-tp'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', calculateRR);
+    });
+    calculateRR();
+
+    // 2. Logica Checklist Disciplina
+    const checkboxes = document.querySelectorAll('.trade-check');
+    function updateChecklist() {
+      let checkedCount = 0;
+      checkboxes.forEach(cb => {
+        const parent = cb.closest('.checklist-item');
+        if (cb.checked) {
+          checkedCount++;
+          parent.classList.add('checked');
+        } else {
+          parent.classList.remove('checked');
+        }
+      });
+      const statusEl = document.getElementById('checklist-status');
+      if (statusEl) {
+        if (checkedCount === checkboxes.length) {
+          statusEl.textContent = '✅ Toate regulile îndeplinite! Gata de execuție.';
+          statusEl.style.color = '#10b981';
+        } else {
+          statusEl.textContent = checkedCount + ' / ' + checkboxes.length + ' reguli îndeplinite';
+          statusEl.style.color = 'var(--text-muted)';
+        }
+      }
+    }
+
+    checkboxes.forEach(cb => cb.addEventListener('change', updateChecklist));
+
+    function resetChecklist() {
+      checkboxes.forEach(cb => cb.checked = false);
+      updateChecklist();
+    }
+
+    // 3. Buton Inapoi Sus (Back to Top)
+    const backToTopBtn = document.getElementById('back-to-top');
+    window.addEventListener('scroll', () => {
+      if (!backToTopBtn) return;
+      if (window.scrollY > 350) {
+        backToTopBtn.style.display = 'flex';
+      } else {
+        backToTopBtn.style.display = 'none';
+      }
+    });
+
     
   </script>
 
