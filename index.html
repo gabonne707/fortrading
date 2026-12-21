@@ -215,6 +215,11 @@
       </div>
     </div>
 
+    <div class="card" style="margin-bottom: 1.5rem;">
+      <h3>🇷🇴 Bursa de Valori București (BVB)</h3>
+      <div id="tv-bvb"></div>
+    </div>
+
     <div class="grid-equal">
       <div class="card">
         <h3>📅 Calendar Economic (Știri Forex/Macro)</h3>
@@ -330,6 +335,28 @@
       countryFilter: 'us,eu,gb,ch,ro'
     });
 
+    loadTVWidget('tv-bvb', 'embed-widget-market-quotes.js', {
+      width: '100%',
+      height: 360,
+      locale: 'ro',
+      colorTheme: 'dark',
+      isTransparent: true,
+      symbolsGroups: [{
+        name: 'Indici & Companii BVB',
+        symbols: [
+          { name: 'BVB:BET', displayName: 'Indicele BET' },
+          { name: 'BVB:TLV', displayName: 'Banca Transilvania (TLV)' },
+          { name: 'BVB:H2O', displayName: 'Hidroelectrica (H2O)' },
+          { name: 'BVB:SNP', displayName: 'OMV Petrom (SNP)' },
+          { name: 'BVB:SNG', displayName: 'Romgaz (SNG)' },
+          { name: 'BVB:SNN', displayName: 'Nuclearelectrica (SNN)' },
+          { name: 'BVB:BRD', displayName: 'BRD Groupe Société Générale' },
+          { name: 'BVB:DIGI', displayName: 'Digi Communications (DIGI)' }
+        ]
+      }]
+    });
+
+      
     loadTVWidget('tv-ta-xauusd', 'embed-widget-technical-analysis.js', {
       interval: '1h',
       width: '100%',
