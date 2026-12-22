@@ -478,6 +478,37 @@
     #back-to-top:hover {
       transform: translateY(-3px);
     }
+    
+    /* Widget Cotații Interbancare Investing.com */
+    .investing-wrapper {
+      width: 100%;
+      background-color: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      overflow: hidden;
+    }
+
+    .investing-wrapper iframe {
+      width: 100%;
+      height: 315px;
+      border: none;
+      display: block;
+    }
+
+    .investing-attribution {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-align: right;
+      margin-top: 6px;
+      padding-right: 4px;
+    }
+
+    .investing-attribution a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
 
     
   </style>
@@ -956,22 +987,29 @@
       locale: 'ro'
     });
 
-    loadTVWidget('tv-forex', 'embed-widget-market-quotes.js', {
-      width: '100%',
-      height: 330,
-      locale: 'ro',
-      colorTheme: 'dark',
-      isTransparent: true,
-      symbolsGroups: [{
-        name: 'Valute (RON)',
-        symbols: [
-          { name: 'FX_IDC:EURRON', displayName: 'EUR / RON' },
-          { name: 'FX_IDC:USDRON', displayName: 'USD / RON' },
-          { name: 'FX_IDC:CHFRON', displayName: 'CHF / RON' },
-          { name: 'FX_IDC:GBPRON', displayName: 'GBP / RON' }
-        ]
-      }]
-    });
+    function loadInvestingForexWidget() {
+      const container = document.getElementById('tv-forex');
+      if (!container) return;
+
+      // ID-uri Investing.com: 1689 (EUR/RON), 2184 (USD/RON), 1789 (GBP/RON), 9563 (CHF/RON), 1 (EUR/USD)
+      const pairs = '1689,2184,1789,9563,1';
+      const widgetUrl = `https://investing.com{pairs}`;
+
+      container.innerHTML = `
+        <div class="investing-wrapper">
+          <iframe 
+            src="${widgetUrl}" 
+            allowtransparency="true" 
+            marginwidth="0" 
+            marginheight="0">
+          </iframe>
+          <div class="investing-attribution">
+            Cotații live prin <a href="https://investing.com" rel="nofollow" target="_blank">Investing.com</a>
+          </div>
+        </div>
+      `;
+    }
+    loadInvestingForexWidget();
 
     loadTVWidget('tv-crypto', 'embed-widget-market-quotes.js', {
       width: '100%',
