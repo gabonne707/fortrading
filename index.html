@@ -870,10 +870,39 @@
       }
 
       try {
-        const res = await fetch('https://open.er-api.com/v6/latest/EUR', { cache: 'no-store' });
-        if (!res.ok) throw new Error('Eroare rețea API');
-        const data = await res.json();
-        if (data.result !== 'success' || !data.rates) {
+        const endpoints = [
+          'https://api.frankfurter.app/latest?from=EUR&to=RON,USD,GBP,CHF',
+          'https://api.exchangerate-api.com/v4/latest/EUR',
+          'https://open.er-api.com/v6/latest/EUR'
+        ];
+
+        let data = null;
+        let lastError = null;
+        for (const endpoint of endpoints) {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 8000);
+          try {
+            const res = await fetch(`${endpoint}${endpoint.includes('?') ? '&' : '?'}_=${Date.now()}`, {
+              cache: 'no-store',
+              signal: controller.signal
+            });
+            if (!res.ok) throw new Error(`Eroare rețea API: ${res.status}`);
+            const candidate = await res.json();
+            if (candidate.rates && typeof candidate.rates === 'object') {
+              data = candidate;
+              break;
+            }
+          } catch (err) {
+            lastError = err;
+          } finally {
+            clearTimeout(timeoutId);
+          }
+        }
+
+        if (!data) {
+          throw lastError || new Error('Nicio sursă de cursuri nu este disponibilă');
+        }
+        if (data.result && data.result !== 'success') {
           throw new Error('API-ul nu a returnat cursuri valutare valide');
         }
         const r = data.rates;
@@ -905,7 +934,7 @@
           previousFxRates[p.id] = val;
         });
 
-        const updatedAt = new Date(data.time_last_update_utc);
+        const updatedAt = new Date(data.time_last_update_utc || data.time_last_update || data.date);
         const updEl = document.getElementById('fx-last-update');
         if (updEl) {
           updEl.textContent = Number.isNaN(updatedAt.valueOf())
