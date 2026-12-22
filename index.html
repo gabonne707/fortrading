@@ -222,6 +222,23 @@
       font-size: 0.95rem;
     }
 
+    .official-rates .bnr-date {
+      margin-bottom: 0.55rem;
+    }
+
+    .official-rates .currency-row {
+      padding: 0.45rem 0.45rem;
+      background: transparent;
+      border-radius: 0;
+      margin-bottom: 0;
+      font-size: 0.85rem;
+      color: #b8b8ba;
+    }
+
+    .official-rates .currency-row + .currency-row {
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
     /* Convertor & Calculator Inputs */
     .converter-box {
       margin-top: 1rem;
@@ -626,7 +643,7 @@
 
     <!-- Randul 1: Curs Oficial + Convertor & Cotatii Interbancare -->
     <div class="grid-2">
-      <div class="card">
+      <div class="card official-rates">
         <h3>🏦 Curs Valutar Oficial</h3>
         <div id="bnr-date" class="bnr-date">Se încarcă data...</div>
         <div class="currency-row"><span>🇪🇺 EUR</span><span id="eur-bnr">...</span></div>
