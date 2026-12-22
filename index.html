@@ -754,10 +754,10 @@
     </div>
   </main>
 
-    <div class="card" style="margin-bottom: 1.5rem;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+    <div class="card" style="margin-bottom: 1.25rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; border-bottom: 1px solid var(--border); padding-bottom: 0.6rem; flex-wrap: wrap; gap: 0.4rem;">
         <h3 style="margin: 0; border: none; padding: 0;">📰 Știri Financiare Live</h3>
-        <select id="news-market-select" style="padding: 0.4rem 0.8rem; background: var(--bg-main); border: 1px solid var(--border); color: #fff; border-radius: 6px; cursor: pointer;">
+        <select id="news-market-select" style="padding: 0.32rem 0.6rem; background: var(--bg-main); border: 1px solid var(--border); color: #fff; border-radius: 6px; cursor: pointer; font-size: 0.82rem;">
           <option value="all">🌐 Toate Piețele</option>
           <option value="forex">💱 Forex & Valute</option>
           <option value="crypto">🪙 Crypto</option>
@@ -1318,7 +1318,7 @@
           }
 
           const list = document.createElement('div');
-          list.style.cssText = 'display:flex;flex-direction:column;gap:0.75rem;max-height:450px;overflow-y:auto;padding-right:0.5rem';
+          list.style.cssText = 'display:flex;flex-direction:column;gap:0.5rem;max-height:400px;overflow-y:auto;padding-right:0.35rem';
           for (const item of items) {
             if (typeof item.title !== 'string' || typeof item.link !== 'string') continue;
 
@@ -1334,17 +1334,17 @@
             article.href = articleUrl.href;
             article.target = '_blank';
             article.rel = 'noopener noreferrer';
-            article.style.cssText = 'display:block;padding:0.85rem 1rem;background:var(--bg-main);border:1px solid var(--border);border-radius:8px;text-decoration:none';
+            article.style.cssText = 'display:block;padding:0.65rem 0.8rem;background:var(--bg-main);border:1px solid var(--border);border-radius:8px;text-decoration:none';
 
             const title = document.createElement('div');
             title.textContent = item.title;
-            title.style.cssText = 'font-weight:600;color:var(--text-main);margin-bottom:0.25rem;font-size:0.95rem';
+            title.style.cssText = 'font-weight:600;color:var(--text-main);margin-bottom:0.2rem;font-size:0.88rem';
             article.appendChild(title);
 
             const date = item.pubDate ? new Date(item.pubDate) : null;
             const publication = document.createElement('div');
             publication.textContent = `Ziarul Financiar${date && !Number.isNaN(date.valueOf()) ? ` • ${date.toLocaleDateString('ro-RO')}` : ''}`;
-            publication.style.cssText = 'font-size:0.78rem;color:var(--accent)';
+            publication.style.cssText = 'font-size:0.72rem;color:var(--accent)';
             article.appendChild(publication);
             list.appendChild(article);
           }
@@ -1365,7 +1365,7 @@
         isTransparent: true,
         displayMode: 'regular',
         width: '100%',
-        height: 450,
+        height: 400,
         colorTheme: 'dark',
         locale: 'ro'
       };
