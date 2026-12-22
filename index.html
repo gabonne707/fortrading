@@ -509,9 +509,48 @@
       color: var(--danger);
     }
 
+    #fx-interbank-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      line-height: 1.4;
+      text-align: right;
+      color: #b8b8ba;
+    }
+
+    #fx-interbank-table th {
+      padding: 0.35rem 0.45rem;
+      white-space: nowrap;
+      color: var(--text-muted);
+    }
+
+    #fx-interbank-table td {
+      padding: 0.4rem 0.45rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    #fx-interbank-table th:first-child,
+    #fx-interbank-table td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      width: 30%;
+      background: var(--bg-card);
+      text-align: left;
+      box-shadow: 4px 0 6px rgba(0, 0, 0, 0.22);
+    }
+
+    #fx-interbank-table th:first-child {
+      z-index: 2;
+    }
+
+    #fx-interbank-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
     .fx-rate-val {
       font-family: monospace;
-      font-size: 1rem;
+      font-size: 0.9rem;
       transition: color 0.3s ease;
     }
 
@@ -833,24 +872,24 @@
             <span id="fx-last-update">Se încarcă...</span>
           </div>
           <div style="overflow-x: auto;">
-            <table id="fx-interbank-table" style="width: 100%; border-collapse: collapse; font-size: 0.9rem; text-align: right;">
+            <table id="fx-interbank-table">
               <thead>
                 <tr style="border-bottom: 1px solid var(--border); color: var(--text-muted); font-size: 0.78rem;">
-                  <th style="text-align: left; padding: 0.5rem 0.6rem;">Pereche</th>
-                  <th style="padding: 0.5rem 0.6rem;">Cotație</th>
-                  <th style="padding: 0.5rem 0.6rem;" title="Calcul estimativ, nu o cotație broker">Bid estimativ</th>
-                  <th style="padding: 0.5rem 0.6rem;" title="Calcul estimativ, nu o cotație broker">Ask estimativ</th>
-                  <th style="padding: 0.5rem 0.6rem;">Status</th>
+                  <th style="text-align: left;">Pereche</th>
+                  <th>Cotație</th>
+                  <th title="Calcul estimativ, nu o cotație broker">Bid estimativ</th>
+                  <th title="Calcul estimativ, nu o cotație broker">Ask estimativ</th>
+                  <th>Status</th>
                 </tr>
               </thead>
               <tbody>
                 ${pairsConfig.map(p => `
-                  <tr style="border-bottom: 1px solid rgba(37, 45, 61, 0.5);">
-                    <td style="text-align: left; padding: 0.7rem 0.6rem; font-weight: 600;">${p.label}</td>
-                    <td id="rate-${p.id}" class="fx-rate-val" style="padding: 0.7rem 0.6rem; font-weight: 700;">...</td>
-                    <td id="bid-${p.id}" style="padding: 0.7rem 0.6rem; color: var(--text-muted); font-family: monospace;">...</td>
-                    <td id="ask-${p.id}" style="padding: 0.7rem 0.6rem; color: var(--text-muted); font-family: monospace;">...</td>
-                    <td id="chg-${p.id}" style="padding: 0.7rem 0.6rem; font-size: 0.8rem; font-weight: 600;">—</td>
+                  <tr>
+                    <td style="text-align: left; font-weight: 600;">${p.label}</td>
+                    <td id="rate-${p.id}" class="fx-rate-val" style="font-weight: 700;">...</td>
+                    <td id="bid-${p.id}" style="color: var(--text-muted); font-family: monospace;">...</td>
+                    <td id="ask-${p.id}" style="color: var(--text-muted); font-family: monospace;">...</td>
+                    <td id="chg-${p.id}" style="font-size: 0.8rem; font-weight: 600;">—</td>
                   </tr>
                 `).join('')}
               </tbody>
