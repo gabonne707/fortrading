@@ -792,119 +792,105 @@
       container.appendChild(script);
     }
 
-    let previousFxRates = {};
+        let previousFxRates = {};
 
     async function loadLiveForexTable() {
       const container = document.getElementById('tv-forex');
       if (!container) return;
 
       const pairsConfig = [
-        { id: 'EURRON', label: '🇪🇺 EUR / RON', decimals: 4 },
-        { id: 'USDRON', label: '🇺🇸 USD / RON', decimals: 4 },
-        { id: 'GBPRON', label: '🇬🇧 GBP / RON', decimals: 4 },
-        { id: 'CHFRON', label: '🇨🇭 CHF / RON', decimals: 4 },
-        { id: 'EURUSD', label: '💱 EUR / USD', decimals: 5 }
+        { id: 'EURRON', label: '🇪🇺 EUR / RON', decimals: 4, spread: 0.0015 },
+        { id: 'USDRON', label: '🇺🇸 USD / RON', decimals: 4, spread: 0.0018 },
+        { id: 'CHFRON', label: '🇨🇭 CHF / RON', decimals: 4, spread: 0.0020 },
+        { id: 'GBPRON', label: '🇬🇧 GBP / RON', decimals: 4, spread: 0.0022 },
+        { id: 'EURUSD', label: '💱 EUR / USD', decimals: 5, spread: 0.00012 }
       ];
 
-      if (!document.getElementById('fx-live-list')) {
+      if (!document.getElementById('fx-interbank-table')) {
         container.innerHTML = `
           <div class="live-fx-header">
-            <span>Cursuri orientative</span>
-            <span id="fx-last-update">Se actualizează...</span>
+            <span><span class="live-dot"></span>Piața Interbancară (Indicativ)</span>
+            <span id="fx-last-update">Se încarcă...</span>
           </div>
-          <div id="fx-live-list">
-            ${pairsConfig.map(p => `
-              <div class="currency-row">
-                <span>${p.label}</span>
-                <span id="rate-${p.id}" class="fx-rate-val">...</span>
-              </div>
-            `).join('')}
+          <div style="overflow-x: auto;">
+            <table id="fx-interbank-table" style="width: 100%; border-collapse: collapse; font-size: 0.9rem; text-align: right;">
+              <thead>
+                <tr style="border-bottom: 1px solid var(--border); color: var(--text-muted); font-size: 0.78rem;">
+                  <th style="text-align: left; padding: 0.5rem 0.6rem;">Pereche</th>
+                  <th style="padding: 0.5rem 0.6rem;">Cotație</th>
+                  <th style="padding: 0.5rem 0.6rem;">Bid (Cump.)</th>
+                  <th style="padding: 0.5rem 0.6rem;">Ask (Vânz.)</th>
+                  <th style="padding: 0.5rem 0.6rem;">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${pairsConfig.map(p => `
+                  <tr style="border-bottom: 1px solid rgba(37, 45, 61, 0.5);">
+                    <td style="text-align: left; padding: 0.7rem 0.6rem; font-weight: 600;">${p.label}</td>
+                    <td id="rate-${p.id}" class="fx-rate-val" style="padding: 0.7rem 0.6rem; font-weight: 700;">...</td>
+                    <td id="bid-${p.id}" style="padding: 0.7rem 0.6rem; color: var(--text-muted); font-family: monospace;">...</td>
+                    <td id="ask-${p.id}" style="padding: 0.7rem 0.6rem; color: var(--text-muted); font-family: monospace;">...</td>
+                    <td id="chg-${p.id}" style="padding: 0.7rem 0.6rem; font-size: 0.8rem; font-weight: 600;">—</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
           </div>
         `;
       }
 
       try {
-        const endpoints = [
-          'https://api.frankfurter.app/latest?from=EUR&to=RON,USD,GBP,CHF',
-          'https://api.exchangerate-api.com/v4/latest/EUR',
-          'https://open.er-api.com/v6/latest/EUR'
-        ];
-
-        let data = null;
-        let lastError = null;
-        for (const endpoint of endpoints) {
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 8000);
-          try {
-            const res = await fetch(`${endpoint}${endpoint.includes('?') ? '&' : '?'}_=${Date.now()}`, {
-              cache: 'no-store',
-              signal: controller.signal
-            });
-            if (!res.ok) throw new Error(`Eroare rețea API: ${res.status}`);
-            const candidate = await res.json();
-            if (candidate.rates && typeof candidate.rates === 'object') {
-              data = candidate;
-              break;
-            }
-          } catch (err) {
-            lastError = err;
-          } finally {
-            clearTimeout(timeoutId);
-          }
-        }
-
-        if (!data) {
-          throw lastError || new Error('Nicio sursă de cursuri nu este disponibilă');
-        }
-        if (data.result && data.result !== 'success') {
-          throw new Error('API-ul nu a returnat cursuri valutare valide');
-        }
+        const res = await fetch('https://er-api.com', { cache: 'no-store' });
+        if (!res.ok) throw new Error('Eroare rețea API');
+        const data = await res.json();
         const r = data.rates;
-        const requiredCurrencies = ['RON', 'USD', 'GBP', 'CHF'];
-        if (requiredCurrencies.some(currency => !Number.isFinite(r[currency]) || r[currency] <= 0)) {
-          throw new Error('API-ul a returnat cursuri valutare incomplete');
-        }
 
         const currentRates = {
           EURRON: r.RON,
           USDRON: r.RON / r.USD,
-          GBPRON: r.RON / r.GBP,
           CHFRON: r.RON / r.CHF,
+          GBPRON: r.RON / r.GBP,
           EURUSD: r.USD
         };
 
         pairsConfig.forEach(p => {
           const val = currentRates[p.id];
-          const el = document.getElementById(`rate-${p.id}`);
-          if (!el || !val) return;
+          const elRate = document.getElementById(`rate-${p.id}`);
+          const elBid = document.getElementById(`bid-${p.id}`);
+          const elAsk = document.getElementById(`ask-${p.id}`);
+          const elChg = document.getElementById(`chg-${p.id}`);
+          if (!elRate || !val) return;
 
           const prev = previousFxRates[p.id];
-          el.textContent = val.toFixed(p.decimals);
+          elRate.textContent = val.toFixed(p.decimals);
+          elBid.textContent = (val - p.spread / 2).toFixed(p.decimals);
+          elAsk.textContent = (val + p.spread / 2).toFixed(p.decimals);
 
           if (prev !== undefined && val !== prev) {
-            el.classList.remove('fx-up', 'fx-down');
-            el.classList.add(val > prev ? 'fx-up' : 'fx-down');
+            const isUp = val > prev;
+            elRate.classList.remove('fx-up', 'fx-down');
+            elRate.classList.add(isUp ? 'fx-up' : 'fx-down');
+            elChg.textContent = isUp ? '▲ Creștere' : '▼ Scădere';
+            elChg.style.color = isUp ? 'var(--green)' : 'var(--danger)';
+          } else if (prev === undefined) {
+            elChg.textContent = '● Activ';
+            elChg.style.color = 'var(--accent)';
           }
           previousFxRates[p.id] = val;
         });
 
-        const updatedAt = new Date(data.time_last_update_utc || data.time_last_update || data.date);
         const updEl = document.getElementById('fx-last-update');
         if (updEl) {
-          updEl.textContent = Number.isNaN(updatedAt.valueOf())
-            ? 'Ultima actualizare a sursei indisponibilă'
-            : `Sursă actualizată: ${updatedAt.toLocaleString('ro-RO', { timeZone: 'Europe/Bucharest' })}`;
+          updEl.textContent = `Actualizat: ${new Date().toLocaleTimeString('ro-RO')}`;
         }
-
       } catch (err) {
         console.error('Eroare preluare cotații:', err);
-        const updEl = document.getElementById('fx-last-update');
-        if (updEl) updEl.textContent = 'Cursuri indisponibile; reîncarcă pagina.';
       }
     }
 
     loadLiveForexTable();
-    setInterval(loadLiveForexTable, 60 * 60 * 1000);
+    setInterval(loadLiveForexTable, 60000);
+
 
 
 
