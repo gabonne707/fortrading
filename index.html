@@ -871,6 +871,25 @@
     async function loadLiveForexTable() {
       const container = document.getElementById('tv-forex');
       if (!container) return;
+      container.innerHTML = '';
+      loadTVWidget('tv-forex', 'embed-widget-market-quotes.js', {
+        width: '100%',
+        height: 260,
+        locale: 'ro',
+        colorTheme: 'dark',
+        isTransparent: true,
+        symbolsGroups: [{
+          name: 'Cotații valutare live',
+          symbols: [
+            { name: 'FX_IDC:EURRON', displayName: 'EUR / RON' },
+            { name: 'FX_IDC:USDRON', displayName: 'USD / RON' },
+            { name: 'FX_IDC:CHFRON', displayName: 'CHF / RON' },
+            { name: 'FX_IDC:GBPRON', displayName: 'GBP / RON' },
+            { name: 'FX:EURUSD', displayName: 'EUR / USD' }
+          ]
+        }]
+      });
+      return;
 
       const pairsConfig = [
         { id: 'EURRON', label: '🇪🇺 EUR / RON', decimals: 4, spread: 0.0015 },
@@ -1057,7 +1076,6 @@
     }
 
     loadLiveForexTable();
-    setInterval(loadLiveForexTable, 60000);
 
 
 
