@@ -509,7 +509,7 @@
       font-weight: 600;
     }
 
-        /* Tabel Cotații Live Propriu */
+    /* Tabel cursuri valutare de referință */
     .live-fx-header {
       display: flex;
       justify-content: space-between;
@@ -517,22 +517,6 @@
       font-size: 0.78rem;
       color: var(--text-muted);
       margin-bottom: 0.85rem;
-    }
-
-    .live-dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      background-color: var(--green);
-      border-radius: 50%;
-      margin-right: 6px;
-      animation: pulseLive 1.5s infinite;
-    }
-
-    @keyframes pulseLive {
-      0% { opacity: 1; }
-      50% { opacity: 0.3; }
-      100% { opacity: 1; }
     }
 
     .fx-rate-val {
@@ -637,7 +621,7 @@
       </div>
 
       <div class="card">
-        <h3>📈 Cotații Valutare Interbancare (Timp Real)</h3>
+        <h3>📈 Cursuri Valutare de Referință</h3>
         <div id="tv-forex"></div>
       </div>
     </div>
@@ -822,6 +806,22 @@
     const tvBase = 'https://s3.tradingview.com/external-embedding/';
     let loadedRates = { EUR: 4.97, USD: 4.60, CHF: 5.25, GBP: 5.95 };
 
+    function loadTVWidget(containerId, scriptName, config) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = '';
+      const widgetDiv = document.createElement('div');
+      widgetDiv.className = 'tradingview-widget-container__widget';
+      const script = document.createElement('script');
+      script.type = 'text/javascript';
+      script.async = true;
+      script.src = tvBase + scriptName;
+      script.text = JSON.stringify(config);
+      container.className = 'tradingview-widget-container';
+      container.appendChild(widgetDiv);
+      container.appendChild(script);
+    }
+
     let previousFxRates = {};
 
     async function loadLiveForexTable() {
@@ -840,7 +840,7 @@
       if (!document.getElementById('fx-live-list')) {
         container.innerHTML = `
           <div class="live-fx-header">
-            <span><span class="live-dot"></span>Flux interbancar activ</span>
+            <span>Cursuri orientative</span>
             <span id="fx-last-update">Se actualizează...</span>
           </div>
           <div id="fx-live-list">
@@ -855,11 +855,17 @@
       }
 
       try {
-        // Folosim API-ul deschis Open Exchange Rates (fără cheie API, accesibil global)
-        const res = await fetch('https://er-api.com', { cache: 'no-store' });
+        const res = await fetch('https://open.er-api.com/v6/latest/EUR', { cache: 'no-store' });
         if (!res.ok) throw new Error('Eroare rețea API');
         const data = await res.json();
-        const r = data.rates; // Rate relative la 1 EUR
+        if (data.result !== 'success' || !data.rates) {
+          throw new Error('API-ul nu a returnat cursuri valutare valide');
+        }
+        const r = data.rates;
+        const requiredCurrencies = ['RON', 'USD', 'GBP', 'CHF'];
+        if (requiredCurrencies.some(currency => !Number.isFinite(r[currency]) || r[currency] <= 0)) {
+          throw new Error('API-ul a returnat cursuri valutare incomplete');
+        }
 
         // Calculăm încrucișările exacte din baza EUR
         const currentRates = {
@@ -885,20 +891,24 @@
           previousFxRates[p.id] = val;
         });
 
-        const nowStr = new Date().toLocaleTimeString('ro-RO');
+        const updatedAt = new Date(data.time_last_update_utc);
         const updEl = document.getElementById('fx-last-update');
-        if (updEl) updEl.textContent = `Actualizat: ${nowStr}`;
+        if (updEl) {
+          updEl.textContent = Number.isNaN(updatedAt.valueOf())
+            ? 'Ultima actualizare a sursei indisponibilă'
+            : `Sursă actualizată: ${updatedAt.toLocaleString('ro-RO', { timeZone: 'Europe/Bucharest' })}`;
+        }
 
       } catch (err) {
         console.error('Eroare preluare cotații:', err);
         const updEl = document.getElementById('fx-last-update');
-        if (updEl) updEl.textContent = 'Reîncercare conexiune...';
+        if (updEl) updEl.textContent = 'Cursuri indisponibile; reîncarcă pagina.';
       }
     }
 
-    // Pornim imediat și actualizăm la fiecare 15 secunde
+    // Sursa oferă cursuri de referință, nu cotații în timp real.
     loadLiveForexTable();
-    setInterval(loadLiveForexTable, 15000);
+    setInterval(loadLiveForexTable, 60 * 60 * 1000);
 
 
     function updateForexSessions() {
