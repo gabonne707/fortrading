@@ -1,0 +1,23 @@
+{
+  "name": "GaPoFX Trading",
+  "short_name": "GaPoFX",
+  "description": "Curs Valutar Live, Cotații Interbancare, Crypto, BVB și Calculatoare Trading.",
+  "start_url": "/fortrading/",
+  "scope": "/fortrading/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0e14",
+  "theme_color": "#151a24",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
