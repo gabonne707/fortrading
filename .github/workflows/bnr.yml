@@ -1,9 +1,11 @@
 name: Actualizare Curs BNR
 on:
   schedule:
-    # 13:15 Romanian time: EEST (UTC+3) and EET (UTC+2).
+    # BNR publishes the daily feed at around 13:00 Romanian time.
+    # Run in all timezone offsets and repeat until the new data is committed.
     - cron: '15 10 * * 1-5'
     - cron: '15 11 * * 1-5'
+    - cron: '15 12 * * 1-5'
   workflow_dispatch:
 
 permissions:

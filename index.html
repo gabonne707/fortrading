@@ -883,7 +883,7 @@
       if (!document.getElementById('fx-interbank-table')) {
         container.innerHTML = `
           <div class="live-fx-header">
-            <span><span class="live-dot"></span>Piața Interbancară (Indicativ)</span>
+            <span><span class="live-dot"></span>Cursuri de Referință (BNR / Indicativ)</span>
             <span id="fx-last-update">Se încarcă...</span>
           </div>
           <div style="overflow-x: auto;">
@@ -914,14 +914,17 @@
       }
 
       try {
+        let currentRates = null;
+        let sourceName = '';
+        let sourceDate = '';
+        let lastError = null;
+
+        // Commercial feeds provide the frequently refreshed interbank indicative table.
         const endpoints = [
           'https://open.er-api.com/v6/latest/EUR',
           'https://api.exchangerate-api.com/v4/latest/EUR',
           'https://api.frankfurter.app/latest?from=EUR&to=RON,USD,GBP,CHF'
         ];
-
-        let data = null;
-        let lastError = null;
 
         for (const endpoint of endpoints) {
           const controller = new AbortController();
@@ -939,7 +942,20 @@
             if (!candidate.rates || typeof candidate.rates !== 'object') {
               throw new Error('Răspunsul API nu conține cursuri');
             }
-            data = candidate;
+            const r = candidate.rates;
+            const requiredCurrencies = ['RON', 'USD', 'GBP', 'CHF'];
+            if (requiredCurrencies.some(currency => !Number.isFinite(r[currency]) || r[currency] <= 0)) {
+              throw new Error('API-ul a returnat cursuri valutare incomplete');
+            }
+            currentRates = {
+              EURRON: r.RON,
+              USDRON: r.RON / r.USD,
+              CHFRON: r.RON / r.CHF,
+              GBPRON: r.RON / r.GBP,
+              EURUSD: r.USD
+            };
+            sourceName = 'piața interbancară';
+            sourceDate = candidate.time_last_update_utc || candidate.date || '';
             break;
           } catch (err) {
             lastError = err;
@@ -948,21 +964,44 @@
           }
         }
 
-        if (!data) throw lastError || new Error('Nicio sursă de cursuri nu este disponibilă');
+        // BNR remains the final fallback: authoritative official rates, but not live
+        // interbank quotations.
+        if (!currentRates) {
+          try {
+            const bnrResponse = await fetch(`bnr.xml?_=${Date.now()}`, { cache: 'no-store' });
+            if (!bnrResponse.ok) throw new Error(`BNR XML indisponibil (${bnrResponse.status})`);
+            const bnrXml = new DOMParser().parseFromString(await bnrResponse.text(), 'application/xml');
+            if (bnrXml.querySelector('parsererror')) throw new Error('BNR XML invalid');
 
-        const r = data.rates;
-        const requiredCurrencies = ['RON', 'USD', 'GBP', 'CHF'];
-        if (requiredCurrencies.some(currency => !Number.isFinite(r[currency]) || r[currency] <= 0)) {
-          throw new Error('API-ul a returnat cursuri valutare incomplete');
+            const cube = Array.from(bnrXml.getElementsByTagNameNS('*', 'Cube'))
+              .find((element) => element.hasAttribute('date'));
+            const rates = new Map(
+              Array.from(bnrXml.getElementsByTagNameNS('*', 'Rate'))
+                .map((element) => [element.getAttribute('currency'), Number(element.textContent)])
+            );
+            const eur = rates.get('EUR');
+            const usd = rates.get('USD');
+            const chf = rates.get('CHF');
+            const gbp = rates.get('GBP');
+            if ([eur, usd, chf, gbp].every((rate) => Number.isFinite(rate) && rate > 0) && cube) {
+              currentRates = {
+                EURRON: eur,
+                USDRON: usd,
+                CHFRON: chf,
+                GBPRON: gbp,
+                EURUSD: eur / usd
+              };
+              sourceName = 'BNR (rezervă oficială)';
+              sourceDate = cube.getAttribute('date');
+            } else {
+              throw new Error('Feed-ul BNR nu conține cursurile necesare');
+            }
+          } catch (err) {
+            lastError = err;
+          }
         }
 
-        const currentRates = {
-          EURRON: r.RON,
-          USDRON: r.RON / r.USD,
-          CHFRON: r.RON / r.CHF,
-          GBPRON: r.RON / r.GBP,
-          EURUSD: r.USD
-        };
+        if (!currentRates) throw lastError || new Error('Nicio sursă de cursuri nu este disponibilă');
 
         pairsConfig.forEach(p => {
           const val = currentRates[p.id];
@@ -992,7 +1031,8 @@
 
         const updEl = document.getElementById('fx-last-update');
         if (updEl) {
-          updEl.textContent = `Actualizat: ${new Date().toLocaleTimeString('ro-RO')}`;
+          const sourceDateLabel = sourceDate ? ` · ${sourceName} ${sourceDate}` : ` · ${sourceName}`;
+          updEl.textContent = `Actualizat: ${new Date().toLocaleTimeString('ro-RO')}${sourceDateLabel}`;
           updEl.classList.remove('live-fx-error');
         }
         const dotEl = container.querySelector('.live-dot');
@@ -1187,6 +1227,7 @@
       updateConverter();
     }
     loadOfficialRates();
+    setInterval(loadOfficialRates, 15 * 60 * 1000);
 
     loadTVWidget('tv-ticker', 'embed-widget-ticker-tape.js', {
       symbols: [
