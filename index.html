@@ -489,6 +489,26 @@
       margin-bottom: 0.85rem;
     }
 
+    .live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.65);
+      vertical-align: 1px;
+    }
+
+    .live-dot.offline {
+      background: var(--danger);
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.55);
+    }
+
+    .live-fx-error {
+      color: var(--danger);
+    }
+
     .fx-rate-val {
       font-family: monospace;
       font-size: 1rem;
@@ -818,8 +838,8 @@
                 <tr style="border-bottom: 1px solid var(--border); color: var(--text-muted); font-size: 0.78rem;">
                   <th style="text-align: left; padding: 0.5rem 0.6rem;">Pereche</th>
                   <th style="padding: 0.5rem 0.6rem;">Cotație</th>
-                  <th style="padding: 0.5rem 0.6rem;">Bid (Cump.)</th>
-                  <th style="padding: 0.5rem 0.6rem;">Ask (Vânz.)</th>
+                  <th style="padding: 0.5rem 0.6rem;" title="Calcul estimativ, nu o cotație broker">Bid estimativ</th>
+                  <th style="padding: 0.5rem 0.6rem;" title="Calcul estimativ, nu o cotație broker">Ask estimativ</th>
                   <th style="padding: 0.5rem 0.6rem;">Status</th>
                 </tr>
               </thead>
@@ -840,10 +860,47 @@
       }
 
       try {
-        const res = await fetch('https://er-api.com', { cache: 'no-store' });
-        if (!res.ok) throw new Error('Eroare rețea API');
-        const data = await res.json();
+        const endpoints = [
+          'https://open.er-api.com/v6/latest/EUR',
+          'https://api.exchangerate-api.com/v4/latest/EUR',
+          'https://api.frankfurter.app/latest?from=EUR&to=RON,USD,GBP,CHF'
+        ];
+
+        let data = null;
+        let lastError = null;
+
+        for (const endpoint of endpoints) {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 8000);
+          try {
+            const res = await fetch(`${endpoint}${endpoint.includes('?') ? '&' : '?'}_=${Date.now()}`, {
+              cache: 'no-store',
+              signal: controller.signal
+            });
+            if (!res.ok) throw new Error(`API indisponibil (${res.status})`);
+            const candidate = await res.json();
+            if (candidate.result && candidate.result !== 'success') {
+              throw new Error('API-ul nu a returnat un rezultat valid');
+            }
+            if (!candidate.rates || typeof candidate.rates !== 'object') {
+              throw new Error('Răspunsul API nu conține cursuri');
+            }
+            data = candidate;
+            break;
+          } catch (err) {
+            lastError = err;
+          } finally {
+            clearTimeout(timeoutId);
+          }
+        }
+
+        if (!data) throw lastError || new Error('Nicio sursă de cursuri nu este disponibilă');
+
         const r = data.rates;
+        const requiredCurrencies = ['RON', 'USD', 'GBP', 'CHF'];
+        if (requiredCurrencies.some(currency => !Number.isFinite(r[currency]) || r[currency] <= 0)) {
+          throw new Error('API-ul a returnat cursuri valutare incomplete');
+        }
 
         const currentRates = {
           EURRON: r.RON,
@@ -882,9 +939,26 @@
         const updEl = document.getElementById('fx-last-update');
         if (updEl) {
           updEl.textContent = `Actualizat: ${new Date().toLocaleTimeString('ro-RO')}`;
+          updEl.classList.remove('live-fx-error');
         }
+        const dotEl = container.querySelector('.live-dot');
+        if (dotEl) dotEl.classList.remove('offline');
       } catch (err) {
         console.error('Eroare preluare cotații:', err);
+        const updEl = document.getElementById('fx-last-update');
+        if (updEl) {
+          updEl.textContent = 'Cursuri indisponibile';
+          updEl.classList.add('live-fx-error');
+        }
+        const dotEl = container.querySelector('.live-dot');
+        if (dotEl) dotEl.classList.add('offline');
+        pairsConfig.forEach(p => {
+          const elChg = document.getElementById(`chg-${p.id}`);
+          if (elChg) {
+            elChg.textContent = 'Indisponibil';
+            elChg.style.color = 'var(--danger)';
+          }
+        });
       }
     }
 
