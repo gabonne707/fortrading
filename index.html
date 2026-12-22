@@ -508,6 +508,42 @@
       text-decoration: none;
       font-weight: 600;
     }
+
+        /* Tabel Cotații Live Propriu */
+    .live-fx-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 0.85rem;
+    }
+
+    .live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background-color: var(--green);
+      border-radius: 50%;
+      margin-right: 6px;
+      animation: pulseLive 1.5s infinite;
+    }
+
+    @keyframes pulseLive {
+      0% { opacity: 1; }
+      50% { opacity: 0.3; }
+      100% { opacity: 1; }
+    }
+
+    .fx-rate-val {
+      font-family: monospace;
+      font-size: 1rem;
+      transition: color 0.3s ease;
+    }
+
+    .fx-up { color: var(--green); }
+    .fx-down { color: var(--danger); }
+
     
   </style>
 </head>
@@ -786,21 +822,84 @@
     const tvBase = 'https://s3.tradingview.com/external-embedding/';
     let loadedRates = { EUR: 4.97, USD: 4.60, CHF: 5.25, GBP: 5.95 };
 
-    function loadTVWidget(containerId, scriptName, config) {
-      const container = document.getElementById(containerId);
+    let previousFxRates = {};
+
+    async function loadLiveForexTable() {
+      const container = document.getElementById('tv-forex');
       if (!container) return;
-      container.innerHTML = '';
-      const widgetDiv = document.createElement('div');
-      widgetDiv.className = 'tradingview-widget-container__widget';
-      const script = document.createElement('script');
-      script.type = 'text/javascript';
-      script.async = true;
-      script.src = tvBase + scriptName;
-      script.text = JSON.stringify(config);
-      container.className = 'tradingview-widget-container';
-      container.appendChild(widgetDiv);
-      container.appendChild(script);
+
+      const pairsConfig = [
+        { id: 'EURRON', label: '🇪🇺 EUR / RON', base: 'EUR', target: 'RON', decimals: 4 },
+        { id: 'USDRON', label: '🇺🇸 USD / RON', base: 'USD', target: 'RON', decimals: 4 },
+        { id: 'GBPRON', label: '🇬🇧 GBP / RON', base: 'GBP', target: 'RON', decimals: 4 },
+        { id: 'CHFRON', label: '🇨🇭 CHF / RON', base: 'CHF', target: 'RON', decimals: 4 },
+        { id: 'EURUSD', label: '💱 EUR / USD', base: 'EUR', target: 'USD', decimals: 5 }
+      ];
+
+      // Inițializăm structura vizuală o singură dată
+      if (!document.getElementById('fx-live-list')) {
+        container.innerHTML = `
+          <div class="live-fx-header">
+            <span><span class="live-dot"></span>Flux interbancar activ</span>
+            <span id="fx-last-update">Se actualizează...</span>
+          </div>
+          <div id="fx-live-list">
+            ${pairsConfig.map(p => `
+              <div class="currency-row">
+                <span>${p.label}</span>
+                <span id="rate-${p.id}" class="fx-rate-val">...</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      try {
+        // Folosim API-ul deschis Open Exchange Rates (fără cheie API, accesibil global)
+        const res = await fetch('https://er-api.com', { cache: 'no-store' });
+        if (!res.ok) throw new Error('Eroare rețea API');
+        const data = await res.json();
+        const r = data.rates; // Rate relative la 1 EUR
+
+        // Calculăm încrucișările exacte din baza EUR
+        const currentRates = {
+          EURRON: r.RON,
+          USDRON: r.RON / r.USD,
+          GBPRON: r.RON / r.GBP,
+          CHFRON: r.RON / r.CHF,
+          EURUSD: r.USD
+        };
+
+        pairsConfig.forEach(p => {
+          const val = currentRates[p.id];
+          const el = document.getElementById(`rate-${p.id}`);
+          if (!el || !val) return;
+
+          const prev = previousFxRates[p.id];
+          el.textContent = val.toFixed(p.decimals);
+
+          if (prev !== undefined && val !== prev) {
+            el.classList.remove('fx-up', 'fx-down');
+            el.classList.add(val > prev ? 'fx-up' : 'fx-down');
+          }
+          previousFxRates[p.id] = val;
+        });
+
+        const nowStr = new Date().toLocaleTimeString('ro-RO');
+        const updEl = document.getElementById('fx-last-update');
+        if (updEl) updEl.textContent = `Actualizat: ${nowStr}`;
+
+      } catch (err) {
+        console.error('Eroare preluare cotații:', err);
+        const updEl = document.getElementById('fx-last-update');
+        if (updEl) updEl.textContent = 'Reîncercare conexiune...';
+      }
     }
+
+    // Pornim imediat și actualizăm la fiecare 15 secunde
+    loadLiveForexTable();
+    setInterval(loadLiveForexTable, 15000);
+
 
     function updateForexSessions() {
       const now = new Date();
