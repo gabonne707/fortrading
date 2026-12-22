@@ -528,16 +528,6 @@
     .fx-up { color: var(--green); }
     .fx-down { color: var(--danger); }
 
-        /* Tabel Cotații Live Propriu */
-    .live-fx-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-bottom: 0.85rem;
-    }
-
     .live-dot {
       display: inline-block;
       width: 8px;
@@ -553,15 +543,6 @@
       50% { opacity: 0.3; }
       100% { opacity: 1; }
     }
-
-    .fx-rate-val {
-      font-family: monospace;
-      font-size: 1rem;
-      transition: color 0.3s ease;
-    }
-
-    .fx-up { color: var(--green); }
-    .fx-down { color: var(--danger); }
 
     
   </style>
@@ -857,7 +838,7 @@
       container.appendChild(script);
     }
 
-       let previousFxRates = {};
+    let previousFxRates = {};
 
     async function loadLiveForexTable() {
       const container = document.getElementById('tv-forex');
@@ -874,7 +855,7 @@
       if (!document.getElementById('fx-live-list')) {
         container.innerHTML = `
           <div class="live-fx-header">
-            <span><span class="live-dot"></span>Flux interbancar activ</span>
+            <span><span class="live-dot"></span>Cursuri orientative</span>
             <span id="fx-last-update">Se actualizează...</span>
           </div>
           <div id="fx-live-list">
@@ -889,10 +870,17 @@
       }
 
       try {
-        const res = await fetch('https://er-api.com', { cache: 'no-store' });
+        const res = await fetch('https://open.er-api.com/v6/latest/EUR', { cache: 'no-store' });
         if (!res.ok) throw new Error('Eroare rețea API');
         const data = await res.json();
+        if (data.result !== 'success' || !data.rates) {
+          throw new Error('API-ul nu a returnat cursuri valutare valide');
+        }
         const r = data.rates;
+        const requiredCurrencies = ['RON', 'USD', 'GBP', 'CHF'];
+        if (requiredCurrencies.some(currency => !Number.isFinite(r[currency]) || r[currency] <= 0)) {
+          throw new Error('API-ul a returnat cursuri valutare incomplete');
+        }
 
         const currentRates = {
           EURRON: r.RON,
@@ -917,19 +905,23 @@
           previousFxRates[p.id] = val;
         });
 
-        const nowStr = new Date().toLocaleTimeString('ro-RO');
+        const updatedAt = new Date(data.time_last_update_utc);
         const updEl = document.getElementById('fx-last-update');
-        if (updEl) updEl.textContent = `Actualizat: ${nowStr}`;
+        if (updEl) {
+          updEl.textContent = Number.isNaN(updatedAt.valueOf())
+            ? 'Ultima actualizare a sursei indisponibilă'
+            : `Sursă actualizată: ${updatedAt.toLocaleString('ro-RO', { timeZone: 'Europe/Bucharest' })}`;
+        }
 
       } catch (err) {
         console.error('Eroare preluare cotații:', err);
         const updEl = document.getElementById('fx-last-update');
-        if (updEl) updEl.textContent = 'Reîncercare conexiune...';
+        if (updEl) updEl.textContent = 'Cursuri indisponibile; reîncarcă pagina.';
       }
     }
 
     loadLiveForexTable();
-    setInterval(loadLiveForexTable, 15000);
+    setInterval(loadLiveForexTable, 60 * 60 * 1000);
 
 
 
